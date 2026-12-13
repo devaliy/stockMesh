@@ -1,13 +1,28 @@
-/// Stock event taxonomy (design.md §4). The wire/DB value is [wire]; the
-/// enum name differs where Dart keywords collide (RETURN → saleReturn).
+/// Event taxonomy. The wire/DB value is [wire].
+///
+/// Stock events move quantity at one store and must respect [sign].
+/// Header events carry no product: they describe a whole receipt, reversal
+/// or payment (details in the event payload).
 enum StockEventType {
+  // --- stock-moving ---
   sale('SALE', DeltaSign.negative),
-  receive('RECEIVE', DeltaSign.positive),
+  purchase('PURCHASE', DeltaSign.positive),
+  receive('RECEIVE', DeltaSign.positive), // legacy prototype type
   adjust('ADJUST', DeltaSign.any),
   countAdjust('COUNT_ADJUST', DeltaSign.any),
-  saleReturn('RETURN', DeltaSign.positive),
+  saleReturn('RETURN', DeltaSign.positive), // reverses a SALE line
+  purchaseReturn('PURCHASE_RETURN', DeltaSign.negative), // reverses PURCHASE
   transferOut('TRANSFER_OUT', DeltaSign.negative),
-  damage('DAMAGE', DeltaSign.negative);
+  transferIn('TRANSFER_IN', DeltaSign.positive),
+  damage('DAMAGE', DeltaSign.negative),
+
+  // --- headers (no product, zero delta) ---
+  saleReceipt('SALE_RECEIPT', DeltaSign.none),
+  purchaseReceipt('PURCHASE_RECEIPT', DeltaSign.none),
+  saleReversal('SALE_REVERSAL', DeltaSign.none),
+  purchaseReversal('PURCHASE_REVERSAL', DeltaSign.none),
+  debtorReceipt('DEBTOR_RECEIPT', DeltaSign.none), // customer pays a debt
+  creditorPayment('CREDITOR_PAYMENT', DeltaSign.none); // we pay a supplier
 
   const StockEventType(this.wire, this.sign);
 
@@ -17,6 +32,8 @@ enum StockEventType {
   /// Sign constraint the Hub sequencer validates before accepting an event.
   final DeltaSign sign;
 
+  bool get movesStock => sign != DeltaSign.none;
+
   static StockEventType? fromWire(String value) {
     for (final t in values) {
       if (t.wire == value) return t;
@@ -24,24 +41,25 @@ enum StockEventType {
     return null;
   }
 
-  /// True when [delta] respects this type's sign rule (never zero).
+  /// True when [delta] respects this type's sign rule. Stock events never
+  /// carry zero; headers always do.
   bool allowsDelta(int delta) {
-    if (delta == 0) return false;
     return switch (sign) {
       DeltaSign.positive => delta > 0,
       DeltaSign.negative => delta < 0,
-      DeltaSign.any => true,
+      DeltaSign.any => delta != 0,
+      DeltaSign.none => delta == 0,
     };
   }
 }
 
-enum DeltaSign { positive, negative, any }
+enum DeltaSign { positive, negative, any, none }
 
-/// Device roles (design.md §4 devices.role).
+/// Device roles. A device is either the Hub (authoritative database + sync
+/// server) or a Client (replica). Staff roles are separate — see [StaffRole].
 enum DeviceRole {
   hub('HUB'),
-  attendant('ATTENDANT'),
-  stocktaker('STOCKTAKER');
+  client('CLIENT');
 
   const DeviceRole(this.wire);
   final String wire;
@@ -50,6 +68,8 @@ enum DeviceRole {
     for (final r in values) {
       if (r.wire == value) return r;
     }
+    // Prototype pairings used the staff-ish names; they are all clients.
+    if (value == 'ATTENDANT' || value == 'STOCKTAKER') return DeviceRole.client;
     return null;
   }
 }

@@ -1,0 +1,289 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Details &amp; Form — StockMesh</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#006B2C',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#00873A',
+        'on-primary-container': '#FFFFFF',
+        'primary-tint': '#E9F4E5',
+        'accent': '#62DF7D',
+        'on-accent': '#002109',
+        'secondary': '#0051D5',
+        'on-secondary': '#FFFFFF',
+        'tertiary': '#712AE2',
+        'on-tertiary': '#FFFFFF',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'offline': '#64748B',
+        'on-offline': '#FFFFFF',
+        'offline-container': '#E2E8F0',
+        'on-offline-container': '#0F172A',
+        'surface': '#F8F9FF',
+        'on-surface': '#0B1C30',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#0B1C30',
+        'surface-container-low': '#EFF4FF',
+        'surface-container': '#E5EEFF',
+        'on-surface-variant': '#3E4A3D',
+        'outline': '#BDCABA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[884px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <div class="min-h-[884px] max-w-[412px] mx-auto bg-surface flex flex-col pb-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-20 bg-surface border-b border-outline/30 px-page-margin py-gutter-sm flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-xs min-w-0">
+        <button type="button" aria-label="Back to Products" class="min-w-[48px] min-h-[48px] rounded text-on-surface inline-flex items-center justify-center hover:bg-surface-container-low shrink-0">
+          <span class="material-symbols-rounded text-headline-lg" aria-hidden="true">arrow_back</span>
+        </button>
+        <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface truncate">Peak Milk Tin 400g</h1>
+      </div>
+      <div class="flex items-center gap-gutter-xs shrink-0">
+        <button type="button" aria-label="Edit product" class="min-w-[48px] min-h-[48px] rounded text-on-surface inline-flex items-center justify-center hover:bg-surface-container-low">
+          <span class="material-symbols-rounded" aria-hidden="true">edit</span>
+        </button>
+        <button type="button" aria-label="Delete product" class="min-w-[48px] min-h-[48px] rounded text-error inline-flex items-center justify-center hover:bg-error-container/40">
+          <span class="material-symbols-rounded" aria-hidden="true">delete</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="px-page-margin pt-gutter-md flex flex-col gap-gutter-lg">
+
+      <!-- Product Summary Header Card -->
+      <section class="bg-surface-card rounded-lg border border-outline/30 shadow-sm p-gutter-md flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <span class="px-gutter-sm py-gutter-xs rounded-full bg-surface-container-low text-on-surface-variant font-label text-label-sm uppercase">Provisions</span>
+          <span class="font-label text-label-sm text-on-surface-variant tabular-nums">SKU-014</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-gutter-sm pt-gutter-xs">
+          <div class="flex flex-col">
+            <span class="font-label text-label-sm uppercase text-on-surface-variant">Selling</span>
+            <span class="font-title text-title-lg text-on-surface tabular-nums">₦1,450</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-label text-label-sm uppercase text-on-surface-variant">Cost</span>
+            <span class="font-title text-title-lg text-on-surface tabular-nums">₦1,150</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-label text-label-sm uppercase text-on-surface-variant">Margin</span>
+            <span class="font-title text-title-lg text-primary tabular-nums">20.7%</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stock by Store -->
+      <section class="bg-surface-card rounded-lg border border-outline/30 shadow-sm p-gutter-md flex flex-col gap-gutter-sm">
+        <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Stock by store</h2>
+        <div class="flex justify-between font-body text-body-md">
+          <span class="text-on-surface-variant">Main shop</span>
+          <span class="font-semibold text-on-surface tabular-nums">24</span>
+        </div>
+        <div class="flex justify-between font-body text-body-md">
+          <span class="text-on-surface-variant">Warehouse</span>
+          <span class="font-semibold text-on-surface tabular-nums">120</span>
+        </div>
+        <div class="flex justify-between pt-gutter-xs border-t border-outline/30 font-label text-label-lg text-on-surface">
+          <span>Total</span>
+          <span class="tabular-nums">144</span>
+        </div>
+      </section>
+
+      <!-- History Timeline -->
+      <section class="bg-surface-card rounded-lg border border-outline/30 shadow-sm p-gutter-md flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">History</h2>
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-9 h-9 rounded-full bg-surface-container-low text-secondary inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-rounded text-title-lg" aria-hidden="true">shopping_bag</span>
+            </span>
+            <div class="flex flex-col min-w-0 flex-1">
+              <span class="font-body text-body-md text-on-surface">Sale <span class="font-semibold tabular-nums">−2</span></span>
+              <span class="font-label text-label-sm text-on-surface-variant">Chidi Okafor · 10:42</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-9 h-9 rounded-full bg-primary-tint text-primary inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-rounded text-title-lg" aria-hidden="true">add_box</span>
+            </span>
+            <div class="flex flex-col min-w-0 flex-1">
+              <span class="font-body text-body-md text-on-surface">Purchase <span class="font-semibold text-primary tabular-nums">+48</span></span>
+              <span class="font-label text-label-sm text-on-surface-variant">Ngozi Eze · yesterday</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-9 h-9 rounded-full bg-surface-container text-on-surface inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-rounded text-title-lg" aria-hidden="true">swap_horiz</span>
+            </span>
+            <div class="flex flex-col min-w-0 flex-1">
+              <span class="font-body text-body-md text-on-surface">Transfer <span class="font-semibold tabular-nums">+24</span></span>
+              <span class="font-label text-label-sm text-on-surface-variant">Warehouse → Main shop</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-9 h-9 rounded-full bg-error-container text-on-error-container inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-rounded text-title-lg" aria-hidden="true">warning</span>
+            </span>
+            <div class="flex flex-col min-w-0 flex-1">
+              <span class="font-body text-body-md text-on-surface">Adjustment Damaged <span class="font-semibold text-error tabular-nums">−1</span></span>
+              <span class="font-label text-label-sm text-on-surface-variant">Ngozi Eze · 10 Dec</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Add / Edit Product Form Section -->
+      <section class="pt-gutter-md border-t border-outline/40 flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Add / Edit product</h2>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md uppercase text-on-surface-variant">Product name</span>
+          <input type="text" value="Peak Milk Tin 400g" class="min-h-[48px] px-gutter-md rounded bg-surface-card border border-outline text-on-surface font-body text-body-lg">
+        </label>
+
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md uppercase text-on-surface-variant">Category</span>
+            <select class="min-h-[48px] px-gutter-sm rounded bg-surface-card border border-outline text-on-surface font-body text-body-md">
+              <option selected>Provisions</option>
+              <option>Drinks</option>
+              <option>Toiletries</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md uppercase text-on-surface-variant">Unit</span>
+            <input type="text" value="Tin" class="min-h-[48px] px-gutter-md rounded bg-surface-card border border-outline text-on-surface font-body text-body-md">
+          </label>
+        </div>
+
+        <!-- Barcode with inline uniqueness error -->
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md uppercase text-error">Barcode</span>
+          <div class="flex items-center gap-gutter-xs">
+            <input type="text" value="6154000102938" aria-invalid="true" class="flex-1 min-w-0 min-h-[48px] px-gutter-md rounded bg-error-container/30 border-2 border-error text-on-surface font-body text-body-md tabular-nums">
+            <button type="button" aria-label="Scan barcode" class="min-w-[48px] min-h-[48px] rounded bg-surface-card border border-outline text-on-surface inline-flex items-center justify-center">
+              <span class="material-symbols-rounded" aria-hidden="true">qr_code_scanner</span>
+            </button>
+          </div>
+          <span role="alert" class="font-body text-body-md text-error">Another product already uses this barcode</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md uppercase text-on-surface-variant">Cost price (₦)</span>
+            <input type="text" inputmode="numeric" value="1,150.00" class="min-h-[48px] px-gutter-md rounded bg-surface-card border border-outline text-on-surface font-body text-body-md tabular-nums">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md uppercase text-on-surface-variant">Selling price (₦)</span>
+            <input type="text" inputmode="numeric" value="1,450.00" class="min-h-[48px] px-gutter-md rounded bg-surface-card border border-outline text-on-surface font-body text-body-md tabular-nums">
+          </label>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md uppercase text-on-surface-variant">SKU</span>
+            <input type="text" value="SKU-014" class="min-h-[48px] px-gutter-md rounded bg-surface-card border border-outline text-on-surface font-body text-body-md tabular-nums">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md uppercase text-on-surface-variant">Reorder level</span>
+            <input type="text" inputmode="numeric" value="10" class="min-h-[48px] px-gutter-md rounded bg-surface-card border border-outline text-on-surface font-body text-body-md tabular-nums">
+          </label>
+        </div>
+
+        <button type="button" class="w-full min-h-[56px] px-gutter-lg rounded bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center hover:bg-primary-container">
+          Save product
+        </button>
+      </section>
+
+    </main>
+
+  </div>
+
+
+
+</body></html>

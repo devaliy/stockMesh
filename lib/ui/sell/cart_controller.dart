@@ -1,45 +1,84 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/db/database.dart';
-import '../../domain/sales_service.dart';
+import '../../domain/receipt.dart';
 
-/// One product in the cart, at the price captured when it was added
-/// (price edits mid-sale don't retro-change a cart).
+/// One product line in a cart. [unitPrice] starts at the product's price
+/// and may be changed by staff holding Edit Price.
 class CartItem {
-  const CartItem({required this.product, required this.quantity});
+  const CartItem({
+    required this.product,
+    required this.quantity,
+    required this.unitPrice,
+  });
 
   final Product product;
   final int quantity;
+  final int unitPrice;
 
-  int get lineTotal => product.sellingPrice * quantity;
+  int get lineTotal => unitPrice * quantity;
 
-  CartItem copyWith({int? quantity}) =>
-      CartItem(product: product, quantity: quantity ?? this.quantity);
+  CartItem copyWith({int? quantity, int? unitPrice}) => CartItem(
+        product: product,
+        quantity: quantity ?? this.quantity,
+        unitPrice: unitPrice ?? this.unitPrice,
+      );
+
+  ReceiptLine toLine() => ReceiptLine(
+        productId: product.id,
+        name: product.name,
+        quantity: quantity,
+        unitPrice: unitPrice,
+      );
 }
 
+/// A cart of products. Used for sales (selling price) and purchases (cost
+/// price): [priceOf] picks which.
 class CartController extends Notifier<List<CartItem>> {
+  CartController(this.priceOf);
+
+  final int Function(Product p) priceOf;
+
   @override
   List<CartItem> build() => const [];
 
-  void add(Product product) {
+  void add(Product product, {int quantity = 1}) {
     final index = state.indexWhere((i) => i.product.id == product.id);
     if (index == -1) {
-      state = [...state, CartItem(product: product, quantity: 1)];
+      state = [
+        ...state,
+        CartItem(
+            product: product, quantity: quantity, unitPrice: priceOf(product)),
+      ];
     } else {
-      changeQty(product.id, 1);
+      changeQty(product.id, quantity);
     }
   }
 
   void changeQty(String productId, int delta) {
     state = [
       for (final item in state)
-        if (item.product.id == productId)
-          if (item.quantity + delta > 0)
-            item.copyWith(quantity: item.quantity + delta)
-          else
-            item // steppers never drop below 1; use remove()
+        if (item.product.id == productId && item.quantity + delta > 0)
+          item.copyWith(quantity: item.quantity + delta)
         else
           item
+    ];
+  }
+
+  void setQty(String productId, int quantity) {
+    if (quantity <= 0) return remove(productId);
+    state = [
+      for (final item in state)
+        item.product.id == productId ? item.copyWith(quantity: quantity) : item
+    ];
+  }
+
+  void setPrice(String productId, int unitPrice) {
+    state = [
+      for (final item in state)
+        item.product.id == productId
+            ? item.copyWith(unitPrice: unitPrice)
+            : item
     ];
   }
 
@@ -49,25 +88,17 @@ class CartController extends Notifier<List<CartItem>> {
 
   void clear() => state = const [];
 
-  List<CartLine> toLines() => [
-        for (final item in state)
-          CartLine(
-            productId: item.product.id,
-            quantity: item.quantity,
-            unitPrice: item.product.sellingPrice,
-          )
-      ];
+  List<ReceiptLine> toLines() => [for (final i in state) i.toLine()];
 }
 
-final cartProvider =
-    NotifierProvider<CartController, List<CartItem>>(CartController.new);
+final cartProvider = NotifierProvider<CartController, List<CartItem>>(
+    () => CartController((p) => p.sellingPrice));
 
-final cartTotalProvider = Provider<int>((ref) {
-  final items = ref.watch(cartProvider);
-  return items.fold(0, (sum, item) => sum + item.lineTotal);
-});
+final purchaseCartProvider = NotifierProvider<CartController, List<CartItem>>(
+    () => CartController((p) => p.costPrice));
 
-final cartCountProvider = Provider<int>((ref) {
-  final items = ref.watch(cartProvider);
-  return items.fold(0, (sum, item) => sum + item.quantity);
-});
+int cartTotal(List<CartItem> items) =>
+    items.fold(0, (sum, item) => sum + item.lineTotal);
+
+int cartCount(List<CartItem> items) =>
+    items.fold(0, (sum, item) => sum + item.quantity);

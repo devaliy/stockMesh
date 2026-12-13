@@ -1,0 +1,211 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome — StockMesh</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#006B2C',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#00873A',
+        'on-primary-container': '#FFFFFF',
+        'primary-tint': '#E9F4E5',
+        'accent': '#62DF7D',
+        'on-accent': '#002109',
+        'secondary': '#0051D5',
+        'on-secondary': '#FFFFFF',
+        'tertiary': '#712AE2',
+        'on-tertiary': '#FFFFFF',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'offline': '#64748B',
+        'on-offline': '#FFFFFF',
+        'offline-container': '#E2E8F0',
+        'on-offline-container': '#0F172A',
+        'surface': '#F8F9FF',
+        'on-surface': '#0B1C30',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#0B1C30',
+        'surface-container-low': '#EFF4FF',
+        'surface-container': '#E5EEFF',
+        'on-surface-variant': '#3E4A3D',
+        'outline': '#BDCABA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[884px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <div class="min-h-[884px] max-w-[412px] mx-auto bg-surface px-page-margin py-gutter-lg flex flex-col justify-between gap-gutter-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Brand -->
+    <header class="flex items-center gap-gutter-sm">
+      <div class="w-10 h-10 rounded bg-primary flex items-center justify-center shrink-0">
+        <svg width="24" height="24" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <polygon points="24,8 38,16 38,32 24,40 10,32 10,16" stroke="#FFFFFF" stroke-width="3.5" stroke-linejoin="round"></polygon>
+          <line x1="24" y1="8" x2="24" y2="40" stroke="#FFFFFF" stroke-width="3"></line>
+          <line x1="10" y1="16" x2="38" y2="32" stroke="#FFFFFF" stroke-width="3"></line>
+          <line x1="38" y1="16" x2="10" y2="32" stroke="#FFFFFF" stroke-width="3"></line>
+          <circle cx="24" cy="24" r="6" fill="#FFFFFF"></circle>
+        </svg>
+      </div>
+      <span data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface font-bold">StockMesh</span>
+    </header>
+
+    <!-- Illustration & Headline -->
+    <main class="flex flex-col gap-gutter-lg flex-1 justify-center">
+      <!-- Flat 4-color Shop Counter + Two Linked Phones SVG -->
+      <div class="bg-surface-container-low rounded-lg p-gutter-md flex items-center justify-center">
+        <svg width="280" height="140" viewBox="0 0 280 140" fill="none" aria-label="Shop counter with two phones syncing over Wi-Fi">
+          <!-- Counter top -->
+          <rect x="20" y="96" width="240" height="12" rx="6" fill="#006B2C"></rect>
+          <rect x="34" y="108" width="212" height="20" rx="4" fill="#E5EEFF"></rect>
+          <!-- Left Phone (Main) -->
+          <rect x="52" y="28" width="44" height="72" rx="8" fill="#FFFFFF" stroke="#0B1C30" stroke-width="3"></rect>
+          <rect x="58" y="38" width="32" height="44" rx="3" fill="#E9F4E5"></rect>
+          <circle cx="74" cy="60" r="8" fill="#006B2C"></circle>
+          <!-- Right Phone (Attendant) -->
+          <rect x="184" y="38" width="44" height="62" rx="8" fill="#FFFFFF" stroke="#0B1C30" stroke-width="3"></rect>
+          <rect x="190" y="46" width="32" height="38" rx="3" fill="#EFF4FF"></rect>
+          <circle cx="206" cy="65" r="7" fill="#0051D5"></circle>
+          <!-- Dotted sync link -->
+          <path d="M104 58C124 40 156 40 176 58" stroke="#006B2C" stroke-width="3" stroke-dasharray="5 5" stroke-linecap="round"></path>
+          <circle cx="140" cy="44" r="10" fill="#62DF7D"></circle>
+          <path d="M135 44L139 48L146 40" stroke="#002109" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+      </div>
+
+      <div class="flex flex-col gap-gutter-xs text-center">
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface text-balance">
+          Inventory and sales for your shop
+        </h1>
+        <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty">
+          Works offline. Syncs between your phones over Wi-Fi.
+        </p>
+      </div>
+
+      <!-- Three Stacked Option Cards -->
+      <div class="flex flex-col gap-gutter-sm">
+        <!-- Card 1: Sign Up (Primary, green icon) -->
+        <a href="#register" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface-card rounded-lg border-2 border-primary shadow-sm p-gutter-md flex items-center gap-gutter-md transition-colors duration-state-change ease-state-change hover:bg-primary-tint/40">
+          <div class="w-12 h-12 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-rounded text-headline-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">storefront</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs min-w-0 flex-1">
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Sign Up</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Create a new business. This phone becomes the main phone.</p>
+          </div>
+          <span class="material-symbols-rounded text-primary shrink-0" aria-hidden="true">chevron_right</span>
+        </a>
+
+        <!-- Card 2: Join an existing business -->
+        <a href="#join" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface-card rounded-lg border border-outline/40 shadow-sm p-gutter-md flex items-center gap-gutter-md transition-colors duration-state-change ease-state-change hover:bg-surface-container-low">
+          <div class="w-12 h-12 rounded-md bg-surface-container-low text-secondary flex items-center justify-center shrink-0">
+            <span class="material-symbols-rounded text-headline-lg" aria-hidden="true">qr_code_scanner</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs min-w-0 flex-1">
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Join an existing business</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Scan the pairing code on the main phone.</p>
+          </div>
+          <span class="material-symbols-rounded text-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+        </a>
+
+        <!-- Card 3: Restore from backup -->
+        <a href="#restore" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface-card rounded-lg border border-outline/40 shadow-sm p-gutter-md flex items-center gap-gutter-md transition-colors duration-state-change ease-state-change hover:bg-surface-container-low">
+          <div class="w-12 h-12 rounded-md bg-surface-container-low text-on-surface-variant flex items-center justify-center shrink-0">
+            <span class="material-symbols-rounded text-headline-lg" aria-hidden="true">settings_backup_restore</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs min-w-0 flex-1">
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Restore from backup</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Bring back a business from a backup file.</p>
+          </div>
+          <span class="material-symbols-rounded text-on-surface-variant shrink-0" aria-hidden="true">chevron_right</span>
+        </a>
+      </div>
+    </main>
+
+    <!-- Footer Sign In Link -->
+    <footer class="pt-gutter-sm text-center">
+      <a href="#login" class="min-h-[48px] inline-flex items-center justify-center px-gutter-md rounded text-secondary font-label text-label-lg hover:bg-surface-container-low">
+        Already set up? Sign in
+      </a>
+    </footer>
+
+  </div>
+
+
+
+</body></html>

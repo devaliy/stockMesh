@@ -1,6 +1,14 @@
 # design.md — StockMesh
 ## Build specification for Claude Code
 
+> **Status (v2):** This is the original prototype specification, kept for its architecture: the event log, Hub sequencer, sync protocol and pairing. The shipped app follows `Mobile_Application_SRS.docx` wherever the two differ. The main differences:
+> - Email-verified accounts, roles and permissions, and multiple stores replace the single admin PIN.
+> - Reference data syncs with Hub-assigned versions through `ref_outbox`.
+> - Frames are AES-256-GCM sealed, not only HMAC-signed.
+> - Backups use a password.
+>
+> `README.md` describes the current app and `docs/API_CONTRACT.md` describes the backend.
+
 > **Instructions for Claude Code:** This document is the single source of truth for building StockMesh end to end. Build in the milestone order defined in §10 — do not skip ahead. Each milestone has acceptance criteria; a milestone is not complete until its criteria pass. UI screens are designed in Google Stitch and exported as reference images + markup into `design/stitch/` (see §8 for the workflow); implement Flutter UI to match those references using the theme tokens in §8.2, never hardcoded colors.
 
 ---

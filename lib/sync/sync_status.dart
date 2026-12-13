@@ -17,3 +17,7 @@ final connectedDeviceCountProvider = StateProvider<int>((ref) => 0);
 /// Which registered devices hold a live session right now (Hub only) —
 /// drives the online dot on the Devices screen.
 final onlineDevicesProvider = StateProvider<Set<String>>((ref) => const {});
+
+/// Latest user-facing sync notice (e.g. a refused change). The shell shows
+/// it as a snackbar and clears it.
+final syncNoticeProvider = StateProvider<String?>((ref) => null);

@@ -1,137 +1,30 @@
-import 'package:drift/drift.dart' hide isNull, isNotNull;
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
-import 'package:stockmesh/data/db/database.dart';
-import 'package:stockmesh/domain/inventory_service.dart';
+import 'package:stockmesh/data/ref/ref_registry.dart';
 import 'package:stockmesh/domain/models/event_type.dart';
 import 'package:stockmesh/security/message_auth.dart';
 import 'package:stockmesh/sync/client/sync_client.dart';
-import 'package:stockmesh/sync/hub/hub_server.dart';
 import 'package:stockmesh/sync/protocol/codec.dart';
 import 'package:stockmesh/sync/protocol/messages.dart';
 import 'package:stockmesh/sync/transport/memory_transport.dart';
+import 'package:stockmesh/data/db/database.dart';
 
-import 'helpers/test_db.dart';
+import 'helpers/cluster.dart';
 
-/// One simulated node (hub or client) with its own database — mirrors two
-/// physical phones exactly, per §11 (sync engine tested without sockets).
-class TestNode {
-  TestNode(this.db) : inventory = InventoryService(db);
+const _store = TestCluster.storeId;
 
-  final AppDatabase db;
-  final InventoryService inventory;
-
-  Future<void> dispose() => db.close();
-}
-
-class TestCluster {
-  TestCluster._(this.hub, this.server);
-
-  final TestNode hub;
-  final HubServer server;
-  final clients = <TestNode>[];
-  final syncClients = <SyncClient>[];
-  final pairs = <MemoryTransportPair>[];
-
-  static const productId = 'product-1';
-  static const product2Id = 'product-2';
-
-  static Future<TestCluster> create() async {
-    final hub = TestNode(testDb());
-    for (final id in [productId, product2Id]) {
-      await hub.db.productsDao.upsertProduct(ProductsCompanion.insert(
-        id: id,
-        name: 'Product $id',
-        sellingPrice: const Value(1500),
-        updatedAt: 1,
-      ));
-    }
-    await hub.db.staffDao.upsertStaff(StaffCompanion.insert(
-      staffRef: 'admin',
-      displayName: 'Admin',
-      pinHash: 'salt:hash',
-      isAdmin: const Value(true),
-      updatedAt: 1,
-    ));
-    final server = HubServer(db: hub.db);
-    server.start();
-    return TestCluster._(hub, server);
-  }
-
-  /// Registers a device on the hub and builds a client node whose connector
-  /// dials a fresh memory pipe into the hub server.
-  Future<(TestNode, SyncClient)> addClient(String deviceId,
-      {String? secret}) async {
-    final deviceSecret = secret ?? MessageAuth.randomSecretHex();
-    await hub.db.devicesDao.upsertDevice(DevicesCompanion.insert(
-      deviceId: deviceId,
-      displayName: deviceId,
-      role: 'ATTENDANT',
-      secretHash: deviceSecret,
-    ));
-
-    final node = TestNode(testDb());
-    // Clients receive reference data via CATCH_UP — no seeding.
-    final client = SyncClient(
-      db: node.db,
-      inventoryService: node.inventory,
-      deviceId: deviceId,
-      secretHex: deviceSecret,
-      enablePing: false,
-      backoff: (_) => const Duration(milliseconds: 10),
-      connector: () async {
-        final pair = MemoryTransportPair();
-        pairs.add(pair);
-        server.attach(pair.server);
-        return pair.client;
-      },
+WireEvent _receive(String id, int delta, {String device = 'client-1'}) =>
+    WireEvent(
+      eventId: id,
+      productId: TestCluster.productId,
+      storeId: _store,
+      eventType: StockEventType.receive.wire,
+      quantityDelta: delta,
+      deviceId: device,
+      staffRef: TestCluster.ownerRef,
+      createdAt: DateTime.now().millisecondsSinceEpoch,
     );
-    clients.add(node);
-    syncClients.add(client);
-    return (node, client);
-  }
-
-  Future<void> dispose() async {
-    for (final c in syncClients) {
-      await c.stop();
-    }
-    await server.shutdown();
-    for (final c in clients) {
-      await c.dispose();
-    }
-    await hub.dispose();
-  }
-}
-
-/// Polls until [condition] is true (real async work is involved — drift
-/// streams, microtask-scheduled transports).
-Future<void> eventually(Future<bool> Function() condition,
-    {Duration timeout = const Duration(seconds: 5)}) async {
-  final deadline = DateTime.now().add(timeout);
-  while (DateTime.now().isBefore(deadline)) {
-    if (await condition()) return;
-    await Future<void>.delayed(const Duration(milliseconds: 20));
-  }
-  fail('condition not reached within $timeout');
-}
-
-Future<Map<String, int>> levels(AppDatabase db) async {
-  final rows = await db.projectionDao.getAll();
-  return {for (final r in rows) r.productId: r.quantity};
-}
-
-Future<void> expectConverged(List<TestNode> nodes) async {
-  final reference = await levels(nodes.first.db);
-  for (final node in nodes.skip(1)) {
-    expect(await levels(node.db), reference,
-        reason: 'all nodes must hold identical projections');
-  }
-  for (final node in nodes) {
-    final before = await levels(node.db);
-    await node.inventory.rebuildProjection();
-    expect(await levels(node.db), before,
-        reason: 'projection must equal sum of events on every node');
-  }
-}
 
 void main() {
   late TestCluster cluster;
@@ -142,7 +35,7 @@ void main() {
 
   tearDown(() async => cluster.dispose());
 
-  test('M3(a): event submitted by C1 appears at C2 with hub_seq', () async {
+  test('event submitted by C1 appears at C2 with a hub_seq', () async {
     final (c1, s1) = await cluster.addClient('client-1');
     final (c2, s2) = await cluster.addClient('client-2');
     s1.start();
@@ -150,34 +43,22 @@ void main() {
     await s1.untilLive();
     await s2.untilLive();
 
-    // C1 sells 3 units (local optimistic write → outbox → hub).
-    final result = await c1.inventory.recordLocalEvent(
-      productId: TestCluster.productId,
-      type: StockEventType.sale,
-      quantityDelta: -3,
-      deviceId: 'client-1',
-      staffRef: 'admin',
-    );
-    expect(result.isOk, isTrue);
+    await c1.move(TestCluster.productId, StockEventType.receive, 10,
+        deviceId: 'client-1');
+    await c1.move(TestCluster.productId, StockEventType.sale, -3,
+        deviceId: 'client-1');
 
     await eventually(() async {
       final events = await c2.db.eventsDao.allEvents();
-      return events.any((e) =>
-          e.productId == TestCluster.productId &&
-          e.quantityDelta == -3 &&
-          e.hubSeq != null);
+      return events.length == 2 && events.every((e) => e.hubSeq != null);
     });
-
-    // The originating client's copy got its hub_seq via EVENT_ACCEPT.
-    await eventually(() async {
-      final pending = await c1.db.eventsDao.pending();
-      return pending.isEmpty;
-    });
+    await eventually(() async => (await c1.db.eventsDao.pending()).isEmpty);
     await expectConverged([cluster.hub, c1, c2]);
+    expect(await c2.db.projectionDao.quantityOf(TestCluster.productId, _store),
+        7);
   });
 
-  test('M3(b): client offline during 50 events reconnects and converges',
-      () async {
+  test('client offline during 50 events reconnects and converges', () async {
     final (c1, s1) = await cluster.addClient('client-1');
     final (c2, s2) = await cluster.addClient('client-2');
     s1.start();
@@ -185,91 +66,65 @@ void main() {
     await s1.untilLive();
     await s2.untilLive();
 
-    // C2 drops off the network.
     await cluster.pairs.last.cut();
 
-    // 50 events land on the hub while C2 is away.
     for (var i = 0; i < 50; i++) {
-      final result = await cluster.hub.inventory.recordLocalEvent(
-        productId:
-            i.isEven ? TestCluster.productId : TestCluster.product2Id,
-        type: StockEventType.receive,
-        quantityDelta: 1 + (i % 5),
-        deviceId: 'hub',
-        staffRef: 'admin',
-      );
-      expect(result.isOk, isTrue);
+      await cluster.hub.move(
+          i.isEven ? TestCluster.productId : TestCluster.product2Id,
+          StockEventType.receive,
+          1 + (i % 5),
+          deviceId: 'hub');
     }
-    await eventually(() async =>
-        (await cluster.hub.db.eventsDao.pending()).isEmpty);
+    await eventually(
+        () async => (await cluster.hub.db.eventsDao.pending()).isEmpty);
 
-    // C2 reconnects (its client is still running; backoff redials).
     await eventually(() async {
       final hubCount = await cluster.hub.db.eventsDao.count();
-      final c2Count = await c2.db.eventsDao.count();
-      return hubCount == c2Count && hubCount >= 50;
+      return hubCount >= 50 && await c2.db.eventsDao.count() == hubCount;
     }, timeout: const Duration(seconds: 10));
-
     await expectConverged([cluster.hub, c1, c2]);
   });
 
-  test('M3(c): dropped ACK + resubmit → no duplicate, same hub_seq',
-      () async {
-    final (c1, s1) = await cluster.addClient('client-1');
+  test('dropped ACK + resubmit: no duplicate, same hub_seq', () async {
+    final (_, s1) = await cluster.addClient('client-1');
     s1.start();
     await s1.untilLive();
 
-    // Submit an event manually with the ACK path severed, then again with
-    // it restored — simulating "C1 submits, ACK dropped, C1 resubmits".
     final pair = cluster.pairs.last;
-    final event = WireEvent(
-      eventId: 'evt-dropped-ack',
-      productId: TestCluster.productId,
-      eventType: 'RECEIVE',
-      quantityDelta: 7,
-      deviceId: 'client-1',
-      staffRef: 'admin',
-      createdAt: DateTime.now().millisecondsSinceEpoch,
-    );
-
-    final secret = (await cluster.hub.db.devicesDao.getById('client-1'))!
-        .secretHash;
+    final secret =
+        (await cluster.hub.db.devicesDao.getById('client-1'))!.secretHash;
     String frame() => Codec.encode(
           type: MsgType.eventSubmit,
           deviceId: 'client-1',
-          payload: EventSubmitPayload(events: [event]).toJson(),
-          secretHex: secret,
+          payload:
+              EventSubmitPayload(events: [_receive('evt-dropped-ack', 7)])
+                  .toJson(),
+          keyHex: secret,
         );
 
-    pair.dropToClient = true; // hub's EVENT_ACCEPT vanishes
+    pair.dropToClient = true;
     pair.client.send(frame());
     await eventually(() async =>
         (await cluster.hub.db.eventsDao.getById('evt-dropped-ack')) != null);
-    final firstSeq = (await cluster.hub.db.eventsDao
-            .getById('evt-dropped-ack'))!
-        .hubSeq;
+    final firstSeq =
+        (await cluster.hub.db.eventsDao.getById('evt-dropped-ack'))!.hubSeq;
     expect(firstSeq, isNotNull);
 
     pair.dropToClient = false;
-    pair.client.send(frame()); // resubmit
-
+    pair.client.send(frame());
     await Future<void>.delayed(const Duration(milliseconds: 200));
+
     final events = await cluster.hub.db.eventsDao.allEvents();
-    expect(events.where((e) => e.eventId == 'evt-dropped-ack'), hasLength(1),
-        reason: 'resubmit must not duplicate');
-    expect(
-        (await cluster.hub.db.eventsDao.getById('evt-dropped-ack'))!.hubSeq,
-        firstSeq,
-        reason: 'resubmit must return the original hub_seq');
+    expect(events.where((e) => e.eventId == 'evt-dropped-ack'), hasLength(1));
+    expect((await cluster.hub.db.eventsDao.getById('evt-dropped-ack'))!.hubSeq,
+        firstSeq);
     expect(
         await cluster.hub.db.projectionDao
-            .quantityOf(TestCluster.productId),
-        7,
-        reason: 'delta applied exactly once');
+            .quantityOf(TestCluster.productId, _store),
+        7);
   });
 
-  test(
-      'M3(d): interleaved concurrent submits → gapless hub_seq, identical projections',
+  test('interleaved concurrent submits: gapless hub_seq, same projections',
       () async {
     final (c1, s1) = await cluster.addClient('client-1');
     final (c2, s2) = await cluster.addClient('client-2');
@@ -278,59 +133,63 @@ void main() {
     await s1.untilLive();
     await s2.untilLive();
 
-    // Both clients write concurrently, interleaved.
-    final futures = <Future<void>>[];
-    for (var i = 0; i < 20; i++) {
-      futures.add(c1.inventory
-          .recordLocalEvent(
-            productId: TestCluster.productId,
-            type: StockEventType.receive,
-            quantityDelta: 2,
-            deviceId: 'client-1',
-            staffRef: 'admin',
-          )
-          .then((_) {}));
-      futures.add(c2.inventory
-          .recordLocalEvent(
-            productId: TestCluster.product2Id,
-            type: StockEventType.receive,
-            quantityDelta: 3,
-            deviceId: 'client-2',
-            staffRef: 'admin',
-          )
-          .then((_) {}));
-    }
-    await Future.wait(futures);
+    await Future.wait([
+      for (var i = 0; i < 20; i++) ...[
+        c1.move(TestCluster.productId, StockEventType.receive, 2,
+            deviceId: 'client-1'),
+        c2.move(TestCluster.product2Id, StockEventType.receive, 3,
+            deviceId: 'client-2'),
+      ]
+    ]);
 
     await eventually(() async {
-      final c1Pending = await c1.db.eventsDao.pending();
-      final c2Pending = await c2.db.eventsDao.pending();
-      final hubCount = await cluster.hub.db.eventsDao.count();
-      final c1Count = await c1.db.eventsDao.count();
-      final c2Count = await c2.db.eventsDao.count();
-      return c1Pending.isEmpty &&
-          c2Pending.isEmpty &&
-          hubCount == 40 &&
-          c1Count == 40 &&
-          c2Count == 40;
+      return (await c1.db.eventsDao.pending()).isEmpty &&
+          (await c2.db.eventsDao.pending()).isEmpty &&
+          await cluster.hub.db.eventsDao.count() == 40 &&
+          await c1.db.eventsDao.count() == 40 &&
+          await c2.db.eventsDao.count() == 40;
     }, timeout: const Duration(seconds: 10));
 
-    // Gapless, total order 1..40 on the hub (invariant §1.2).
     final seqs = (await cluster.hub.db.eventsDao.allEvents())
         .map((e) => e.hubSeq)
         .whereType<int>()
         .toList()
       ..sort();
     expect(seqs, List.generate(40, (i) => i + 1));
-
     await expectConverged([cluster.hub, c1, c2]);
-    expect(await cluster.hub.db.projectionDao
-        .quantityOf(TestCluster.productId), 40);
-    expect(await cluster.hub.db.projectionDao
-        .quantityOf(TestCluster.product2Id), 60);
+    expect(
+        await cluster.hub.db.projectionDao
+            .quantityOf(TestCluster.productId, _store),
+        40);
+    expect(
+        await cluster.hub.db.projectionDao
+            .quantityOf(TestCluster.product2Id, _store),
+        60);
   });
 
-  test('M3(e): revoked device HELLO is rejected', () async {
+  test('the Hub stamps the authenticated device id, not the claimed one',
+      () async {
+    final (_, s1) = await cluster.addClient('client-1');
+    await cluster.addClient('client-2');
+    s1.start();
+    await s1.untilLive();
+
+    final secret =
+        (await cluster.hub.db.devicesDao.getById('client-1'))!.secretHash;
+    cluster.pairs.last.client.send(Codec.encode(
+      type: MsgType.eventSubmit,
+      deviceId: 'client-1',
+      payload: EventSubmitPayload(
+          events: [_receive('evt-spoof', 1, device: 'client-2')]).toJson(),
+      keyHex: secret,
+    ));
+    await eventually(() async =>
+        (await cluster.hub.db.eventsDao.getById('evt-spoof')) != null);
+    expect((await cluster.hub.db.eventsDao.getById('evt-spoof'))!.deviceId,
+        'client-1');
+  });
+
+  test('revoked device is told REVOKED and stops', () async {
     final (c1, s1) = await cluster.addClient('client-1');
     await cluster.hub.db.devicesDao.revoke('client-1');
 
@@ -351,20 +210,18 @@ void main() {
       },
     );
     client.start();
-
     await eventually(() async => revoked);
     expect(client.state, ClientState.disconnected);
     await client.stop();
   });
 
-  test('wrong secret is rejected with BAD_AUTH and nothing leaks', () async {
+  test('wrong secret gets nothing', () async {
     final (c1, _) = await cluster.addClient('client-1');
-
     final imposter = SyncClient(
       db: c1.db,
       inventoryService: c1.inventory,
       deviceId: 'client-1',
-      secretHex: MessageAuth.randomSecretHex(), // not the registered secret
+      secretHex: MessageAuth.randomSecretHex(),
       enablePing: false,
       backoff: (_) => const Duration(milliseconds: 50),
       connector: () async {
@@ -375,67 +232,182 @@ void main() {
       },
     );
     imposter.start();
-
     await Future<void>.delayed(const Duration(milliseconds: 300));
     expect(imposter.state, isNot(ClientState.live));
-    expect(await c1.db.eventsDao.count(), 0,
-        reason: 'no CATCH_UP data may reach an unauthenticated device');
+    expect(await c1.db.productsDao.getActive(), isEmpty,
+        reason: 'no reference data may reach an unauthenticated device');
     await imposter.stop();
   });
 
-  test('tampered frame is dropped silently (flip one byte)', () async {
+  test('a tampered frame is dropped', () async {
     final (_, s1) = await cluster.addClient('client-1');
     s1.start();
     await s1.untilLive();
 
-    final pair = cluster.pairs.last;
     final secret =
         (await cluster.hub.db.devicesDao.getById('client-1'))!.secretHash;
-    final legit = Codec.encode(
+    final legit = jsonDecode(Codec.encode(
       type: MsgType.eventSubmit,
       deviceId: 'client-1',
-      payload: EventSubmitPayload(events: [
-        WireEvent(
-          eventId: 'evt-tampered',
-          productId: TestCluster.productId,
-          eventType: 'RECEIVE',
-          quantityDelta: 5,
-          deviceId: 'client-1',
-          staffRef: 'admin',
-          createdAt: DateTime.now().millisecondsSinceEpoch,
-        )
-      ]).toJson(),
-      secretHex: secret,
-    );
-    // Flip the delta 5 → 9 without recomputing the MAC.
-    final tampered = legit.replaceFirst('"quantity_delta":5', '"quantity_delta":9');
-    expect(tampered, isNot(legit));
-    pair.client.send(tampered);
+      payload:
+          EventSubmitPayload(events: [_receive('evt-tampered', 5)]).toJson(),
+      keyHex: secret,
+    )) as Map<String, dynamic>;
+    final ct = legit['ct'] as String;
+    final i = ct.length ~/ 2;
+    legit['ct'] =
+        ct.replaceRange(i, i + 1, ct[i] == 'A' ? 'B' : 'A');
+    cluster.pairs.last.client.send(jsonEncode(legit));
 
     await Future<void>.delayed(const Duration(milliseconds: 200));
-    expect(await cluster.hub.db.eventsDao.getById('evt-tampered'), isNull,
-        reason: 'MAC failure must drop the frame');
+    expect(await cluster.hub.db.eventsDao.getById('evt-tampered'), isNull);
   });
 
-  test('REF_UPDATE: product edits on the hub reach live clients', () async {
-    final (c1, s1) = await cluster.addClient('client-1');
+  test('frames are encrypted: no product name crosses the wire in clear',
+      () async {
+    final (_, s1) = await cluster.addClient('client-1');
     s1.start();
     await s1.untilLive();
+    // The catch-up carried product rows; nothing on the wire may contain
+    // their names. Re-send a product update and watch the raw frames.
+    final seen = <String>[];
+    cluster.pairs.last.client.incoming.listen(seen.add);
+    await cluster.hub.sequencer!.applySystemRef(
+        RefEntityName.product,
+        TestCluster.productId,
+        productJson(TestCluster.productId, 'Secret Sauce'));
+    await eventually(() async => seen.isNotEmpty);
+    expect(seen.any((f) => f.contains('Secret Sauce')), isFalse);
+  });
 
-    await eventually(() async =>
-        (await c1.db.productsDao.getById(TestCluster.productId)) != null);
+  group('reference data', () {
+    test('catch-up delivers products, stores and staff', () async {
+      final (c1, s1) = await cluster.addClient('client-1');
+      s1.start();
+      await s1.untilLive();
+      expect(await c1.db.productsDao.getActive(), hasLength(2));
+      expect(await c1.db.staffDao.getByRef(TestCluster.cashierRef), isNotNull);
+      expect((await c1.db.referenceDao.sellingPoint())?.id, _store);
+    });
 
-    await cluster.hub.db.productsDao.upsertProduct(ProductsCompanion(
-      id: const Value(TestCluster.productId),
-      name: const Value('Renamed Product'),
-      sellingPrice: const Value(9900),
-      unit: const Value('pcs'),
-      updatedAt: Value(DateTime.now().millisecondsSinceEpoch),
-    ));
+    test('a Hub edit reaches live clients', () async {
+      final (c1, s1) = await cluster.addClient('client-1');
+      s1.start();
+      await s1.untilLive();
 
-    await eventually(() async {
-      final p = await c1.db.productsDao.getById(TestCluster.productId);
-      return p?.name == 'Renamed Product' && p?.sellingPrice == 9900;
+      final owner = await cluster.hub.staff(TestCluster.ownerRef);
+      final r = await cluster.hub.refs.save(
+        entity: RefEntityName.product,
+        id: TestCluster.productId,
+        data: productJson(TestCluster.productId, 'Renamed', price: 9900),
+        actor: owner,
+      );
+      expect(r.isOk, isTrue);
+      await eventually(() async {
+        final p = await c1.db.productsDao.getById(TestCluster.productId);
+        return p?.name == 'Renamed' && p?.sellingPrice == 9900;
+      });
+    });
+
+    test('a client edit is accepted, versioned and broadcast', () async {
+      final (c1, s1) = await cluster.addClient('client-1');
+      final (c2, s2) = await cluster.addClient('client-2');
+      s1.start();
+      s2.start();
+      await s1.untilLive();
+      await s2.untilLive();
+
+      final owner = await c1.staff(TestCluster.ownerRef);
+      final r = await c1.refs.save(
+        entity: RefEntityName.product,
+        id: 'product-new',
+        data: productJson('product-new', 'Fresh bread'),
+        actor: owner,
+      );
+      expect(r.isOk, isTrue);
+      // Optimistic: visible locally before the Hub answers.
+      expect(await c1.db.productsDao.getById('product-new'), isNotNull);
+
+      await eventually(() async =>
+          (await c2.db.productsDao.getById('product-new'))?.name ==
+          'Fresh bread');
+      await eventually(() async => (await c1.db.refOutboxDao.pending()).isEmpty);
+      final onHub =
+          (await cluster.hub.db.productsDao.getById('product-new'))!;
+      expect(onHub.refVersion, greaterThan(0));
+      expect(
+          (await c1.db.productsDao.getById('product-new'))!.refVersion,
+          onHub.refVersion);
+    });
+
+    test('a client edit refused by the Hub is rolled back', () async {
+      final (c1, s1) = await cluster.addClient('client-1');
+      s1.start();
+      await s1.untilLive();
+
+      // The cashier's phone believes it may rename a product (stale local
+      // permissions): it writes optimistically and queues the change.
+      final row = productJson(TestCluster.productId, 'Hacked name')
+        ..['refVersion'] = 1;
+      await refEntities[RefEntityName.product]!.upsert(c1.db, row);
+      await c1.db.refOutboxDao.add(RefOutboxCompanion.insert(
+        mutationId: 'mut-forbidden',
+        entity: RefEntityName.product,
+        refId: TestCluster.productId,
+        data: jsonEncode(row),
+        staffRef: TestCluster.cashierRef,
+        createdAt: DateTime.now().millisecondsSinceEpoch,
+      ));
+
+      await eventually(() async =>
+          (await c1.db.productsDao.getById(TestCluster.productId))?.name ==
+          'Product ${TestCluster.productId}');
+      expect(
+          (await cluster.hub.db.productsDao.getById(TestCluster.productId))!
+              .name,
+          'Product ${TestCluster.productId}');
+      await eventually(() async => (await c1.db.refOutboxDao.pending()).isEmpty);
+      expect(cluster.notices, isNotEmpty);
+    });
+
+    test('client-side policy refuses a cashier edit immediately', () async {
+      final (c1, s1) = await cluster.addClient('client-1');
+      s1.start();
+      await s1.untilLive();
+      final cashier = await c1.staff(TestCluster.cashierRef);
+      final r = await c1.refs.save(
+        entity: RefEntityName.product,
+        id: TestCluster.productId,
+        data: productJson(TestCluster.productId, 'Nope'),
+        actor: cashier,
+      );
+      expect(r.isOk, isFalse);
+      expect(await c1.db.refOutboxDao.pending(), isEmpty);
+    });
+
+    test('edits made offline sync after reconnecting', () async {
+      final (c1, s1) = await cluster.addClient('client-1');
+      s1.start();
+      await s1.untilLive();
+      await cluster.pairs.last.cut();
+
+      final owner = await c1.staff(TestCluster.ownerRef);
+      await c1.refs.save(
+        entity: RefEntityName.product,
+        id: 'product-offline',
+        data: productJson('product-offline', 'Made offline'),
+        actor: owner,
+      );
+      await c1.move('product-offline', StockEventType.receive, 4,
+          deviceId: 'client-1');
+
+      await eventually(() async =>
+          await cluster.hub.db.projectionDao
+              .quantityOf('product-offline', _store) ==
+          4, timeout: const Duration(seconds: 10));
+      expect(await cluster.hub.db.productsDao.getById('product-offline'),
+          isNotNull);
+      await expectConverged([cluster.hub, c1]);
     });
   });
 }

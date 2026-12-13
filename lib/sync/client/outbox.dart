@@ -1,23 +1,30 @@
+import 'dart:convert';
+
 import '../../data/db/database.dart';
 import '../protocol/messages.dart';
 
-/// The client's queue of locally-authored events awaiting sequencing
-/// (`hub_seq IS NULL`, invariant §1.4 — a disconnected client keeps writing
-/// and replays on reconnect with zero loss and zero duplicates).
-///
-/// Deliberately stateless between reads: the database IS the queue, so a
-/// process kill loses nothing. Duplicate submission after a dropped ACK is
-/// safe because the sequencer's event_id dedup returns the original hub_seq.
+/// Client-side views of the two outboxes: pending events (hub_seq IS NULL)
+/// and pending reference edits (ref_outbox rows).
 class Outbox {
   Outbox(this._db);
 
   final AppDatabase _db;
 
-  /// Everything pending, oldest first, as wire events.
-  Future<List<WireEvent>> pendingEvents() async {
-    final rows = await _db.eventsDao.pending();
-    return rows.map(WireEvent.fromRow).toList(growable: false);
-  }
+  Future<List<WireEvent>> pendingEvents() async =>
+      (await _db.eventsDao.pending()).map(WireEvent.fromRow).toList();
 
-  Stream<int> watchPendingCount() => _db.eventsDao.watchPendingCount();
+  Future<List<WireRefMutation>> pendingRefs() async => [
+        for (final r in await _db.refOutboxDao.pending())
+          WireRefMutation(
+            mutationId: r.mutationId,
+            entity: r.entity,
+            id: r.refId,
+            data: jsonDecode(r.data) as Map<String, dynamic>,
+            staffRef: r.staffRef,
+          ),
+      ];
+
+  Stream<int> watchPendingEvents() => _db.eventsDao.watchPendingCount();
+
+  Stream<int> watchPendingRefs() => _db.refOutboxDao.watchCount();
 }

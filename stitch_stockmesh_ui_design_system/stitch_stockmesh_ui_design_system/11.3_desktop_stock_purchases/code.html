@@ -1,0 +1,282 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stock &amp; Purchases (Desktop) — StockMesh</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#006B2C',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#00873A',
+        'on-primary-container': '#FFFFFF',
+        'primary-tint': '#E9F4E5',
+        'accent': '#62DF7D',
+        'on-accent': '#002109',
+        'secondary': '#0051D5',
+        'on-secondary': '#FFFFFF',
+        'tertiary': '#712AE2',
+        'on-tertiary': '#FFFFFF',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'offline': '#64748B',
+        'on-offline': '#FFFFFF',
+        'offline-container': '#E2E8F0',
+        'on-offline-container': '#0F172A',
+        'surface': '#F8F9FF',
+        'on-surface': '#0B1C30',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#0B1C30',
+        'surface-container-low': '#EFF4FF',
+        'surface-container': '#E5EEFF',
+        'on-surface-variant': '#3E4A3D',
+        'outline': '#BDCABA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <div class="min-h-[1024px] max-w-[1280px] mx-auto flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Navigation Rail (72px) -->
+    <aside class="w-[72px] shrink-0 bg-surface-card border-r border-outline/30 py-gutter-md flex flex-col items-center justify-between min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col items-center gap-gutter-lg w-full">
+        <div class="w-10 h-10 rounded bg-primary flex items-center justify-center">
+          <svg width="22" height="22" viewBox="0 0 48 48" fill="none" aria-label="StockMesh">
+            <polygon points="24,8 38,16 38,32 24,40 10,32 10,16" stroke="#FFFFFF" stroke-width="3.5" stroke-linejoin="round"></polygon>
+            <circle cx="24" cy="24" r="6" fill="#FFFFFF"></circle>
+          </svg>
+        </div>
+
+        <nav aria-label="Desktop navigation" class="flex flex-col items-center gap-gutter-sm w-full px-gutter-xs">
+          <a href="#sell" class="w-full py-gutter-xs rounded-md text-on-surface-variant hover:bg-surface-container-low flex flex-col items-center gap-gutter-xs">
+            <span class="material-symbols-rounded text-headline-lg" aria-hidden="true">point_of_sale</span>
+            <span class="font-label text-label-sm">Sell</span>
+          </a>
+          <a href="#stock" aria-current="page" class="w-full py-gutter-xs rounded-md bg-primary-tint text-primary flex flex-col items-center gap-gutter-xs">
+            <span class="material-symbols-rounded text-headline-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">inventory_2</span>
+            <span class="font-label text-label-sm">Stock</span>
+          </a>
+          <a href="#products" class="w-full py-gutter-xs rounded-md text-on-surface-variant hover:bg-surface-container-low flex flex-col items-center gap-gutter-xs">
+            <span class="material-symbols-rounded text-headline-lg" aria-hidden="true">category</span>
+            <span class="font-label text-label-sm">Products</span>
+          </a>
+          <a href="#reports" class="w-full py-gutter-xs rounded-md text-on-surface-variant hover:bg-surface-container-low flex flex-col items-center gap-gutter-xs">
+            <span class="material-symbols-rounded text-headline-lg" aria-hidden="true">bar_chart</span>
+            <span class="font-label text-label-sm">Reports</span>
+          </a>
+          <a href="#more" class="w-full py-gutter-xs rounded-md text-on-surface-variant hover:bg-surface-container-low flex flex-col items-center gap-gutter-xs">
+            <span class="material-symbols-rounded text-headline-lg" aria-hidden="true">more_horiz</span>
+            <span class="font-label text-label-sm">More</span>
+          </a>
+        </nav>
+      </div>
+
+      <span class="px-gutter-xs py-gutter-xs rounded-full bg-primary-tint text-primary font-label text-label-sm uppercase inline-flex items-center gap-1">
+        <span class="w-2 h-2 rounded-full bg-primary"></span>
+        <span>LIVE</span>
+      </span>
+    </aside>
+
+    <!-- Main Stock Workspace -->
+    <main class="flex-1 p-gutter-xl flex flex-col gap-gutter-lg">
+
+      <!-- Header & Quick Actions -->
+      <header class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Stock &amp; Inventory</h1>
+          <p class="font-body text-body-md text-on-surface-variant">Main shop &amp; Warehouse stock levels, purchases, transfers, and counts.</p>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <button type="button" class="min-h-[48px] px-gutter-md rounded bg-surface-card border border-outline/40 text-on-surface font-label text-label-md inline-flex items-center gap-gutter-xs">
+            <span class="material-symbols-rounded text-title-lg text-primary" aria-hidden="true">swap_horiz</span>
+            <span>Transfer</span>
+          </button>
+          <button type="button" class="min-h-[48px] px-gutter-md rounded bg-surface-card border border-outline/40 text-on-surface font-label text-label-md inline-flex items-center gap-gutter-xs">
+            <span class="material-symbols-rounded text-title-lg text-primary" aria-hidden="true">fact_check</span>
+            <span>Stock Count</span>
+          </button>
+          <button type="button" class="min-h-[48px] px-gutter-lg rounded bg-primary text-on-primary font-label text-label-md inline-flex items-center gap-gutter-xs">
+            <span class="material-symbols-rounded text-title-lg" aria-hidden="true">add_box</span>
+            <span>Receive Purchase</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Summary KPI Strip -->
+      <section class="grid grid-cols-4 gap-gutter-md">
+        <div class="bg-surface-card rounded-lg border border-outline/30 p-gutter-md flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface-variant">Total stock value</span>
+          <span class="font-headline text-headline-lg text-on-surface tabular-nums">₦4,820,500</span>
+        </div>
+        <div class="bg-surface-card rounded-lg border border-outline/30 p-gutter-md flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-surface-variant">Active SKUs</span>
+          <span class="font-headline text-headline-lg text-on-surface tabular-nums">248</span>
+        </div>
+        <div class="bg-surface-card rounded-lg border border-warning/40 bg-warning-container/20 p-gutter-md flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-on-warning-container">Low stock alerts</span>
+          <span class="font-headline text-headline-lg text-on-warning-container tabular-nums">7 items</span>
+        </div>
+        <div class="bg-surface-card rounded-lg border border-error/40 bg-error-container/20 p-gutter-md flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-error">Out of stock</span>
+          <span class="font-headline text-headline-lg text-error tabular-nums">2 items</span>
+        </div>
+      </section>
+
+      <!-- Split View: Stock Table + Recent Movements -->
+      <section class="grid grid-cols-12 gap-gutter-lg items-start">
+
+        <!-- Left 8 cols: Stock by Location Table -->
+        <div class="col-span-8 bg-surface-card rounded-lg border border-outline/30 overflow-hidden">
+          <div class="p-gutter-md border-b border-outline/30 flex items-center justify-between gap-gutter-md">
+            <span class="font-title text-title-lg text-on-surface">Stock Levels by Location</span>
+            <input type="search" placeholder="Filter products (Ctrl+K)" class="min-h-[40px] px-gutter-sm rounded bg-surface border border-outline/40 font-body text-body-md">
+          </div>
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-surface-container-low font-label text-label-md text-on-surface-variant">
+              <tr>
+                <th class="p-gutter-md">Product</th>
+                <th class="p-gutter-md text-right">Main shop</th>
+                <th class="p-gutter-md text-right">Warehouse</th>
+                <th class="p-gutter-md text-right">Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-outline/30 font-body text-body-md">
+              <tr>
+                <td class="p-gutter-md font-label text-label-lg">Indomie Chicken 70g (Carton)</td>
+                <td class="p-gutter-md text-right tabular-nums">24</td>
+                <td class="p-gutter-md text-right tabular-nums">86</td>
+                <td class="p-gutter-md text-right"><span class="px-gutter-sm py-0.5 rounded-full bg-primary-tint text-primary font-label text-label-sm">Healthy</span></td>
+              </tr>
+              <tr>
+                <td class="p-gutter-md font-label text-label-lg">Peak Milk Tin 400g</td>
+                <td class="p-gutter-md text-right tabular-nums">3</td>
+                <td class="p-gutter-md text-right tabular-nums">12</td>
+                <td class="p-gutter-md text-right"><span class="px-gutter-sm py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Low stock</span></td>
+              </tr>
+              <tr>
+                <td class="p-gutter-md font-label text-label-lg">Golden Penny Semovita 1kg</td>
+                <td class="p-gutter-md text-right tabular-nums">14</td>
+                <td class="p-gutter-md text-right tabular-nums">40</td>
+                <td class="p-gutter-md text-right"><span class="px-gutter-sm py-0.5 rounded-full bg-primary-tint text-primary font-label text-label-sm">Healthy</span></td>
+              </tr>
+              <tr>
+                <td class="p-gutter-md font-label text-label-lg">Devon King&#39;s Oil 1L</td>
+                <td class="p-gutter-md text-right tabular-nums">0</td>
+                <td class="p-gutter-md text-right tabular-nums">4</td>
+                <td class="p-gutter-md text-right"><span class="px-gutter-sm py-0.5 rounded-full bg-error-container text-error font-label text-label-sm">Shop empty</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Right 4 cols: Recent Stock Movements -->
+        <div class="col-span-4 bg-surface-card rounded-lg border border-outline/30 p-gutter-md flex flex-col gap-gutter-md">
+          <h2 class="font-title text-title-lg text-on-surface">Recent Movements</h2>
+          <div class="flex flex-col gap-gutter-sm divide-y divide-outline/30">
+            <div class="pt-gutter-xs flex items-center justify-between">
+              <div>
+                <p class="font-label text-label-lg text-on-surface">Purchase · Bola Wholesale</p>
+                <p class="font-body text-body-md text-on-surface-variant">+48 Peak Milk · Ngozi</p>
+              </div>
+              <span class="font-label text-label-sm text-primary tabular-nums">10:18</span>
+            </div>
+            <div class="pt-gutter-sm flex items-center justify-between">
+              <div>
+                <p class="font-label text-label-lg text-on-surface">Transfer · Warehouse → Shop</p>
+                <p class="font-body text-body-md text-on-surface-variant">20 Semovita 1kg · Chidi</p>
+              </div>
+              <span class="font-label text-label-sm text-on-surface-variant tabular-nums">09:05</span>
+            </div>
+            <div class="pt-gutter-sm flex items-center justify-between">
+              <div>
+                <p class="font-label text-label-lg text-on-surface">Stock Count · Main shop</p>
+                <p class="font-body text-body-md text-on-surface-variant">−1 Indomie (damaged)</p>
+              </div>
+              <span class="font-label text-label-sm text-error tabular-nums">Yesterday</span>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+
+  </div>
+
+
+
+</body></html>

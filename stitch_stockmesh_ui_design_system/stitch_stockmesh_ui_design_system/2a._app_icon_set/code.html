@@ -1,0 +1,366 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>App Icon Set — StockMesh</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#006B2C',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#00873A',
+        'on-primary-container': '#FFFFFF',
+        'primary-tint': '#E9F4E5',
+        'accent': '#62DF7D',
+        'on-accent': '#002109',
+        'secondary': '#0051D5',
+        'on-secondary': '#FFFFFF',
+        'tertiary': '#712AE2',
+        'on-tertiary': '#FFFFFF',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'offline': '#64748B',
+        'on-offline': '#FFFFFF',
+        'offline-container': '#E2E8F0',
+        'on-offline-container': '#0F172A',
+        'surface': '#F8F9FF',
+        'on-surface': '#0B1C30',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#0B1C30',
+        'surface-container-low': '#EFF4FF',
+        'surface-container': '#E5EEFF',
+        'on-surface-variant': '#3E4A3D',
+        'outline': '#BDCABA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <div class="max-w-[1280px] mx-auto px-gutter-xl py-gutter-xl flex flex-col gap-gutter-xl">
+
+    <!-- Header -->
+    <header class="flex flex-col gap-gutter-xs">
+      <span data-design-text-token="label-md" class="font-label text-label-md uppercase text-primary">Prompt 2a · App Icons</span>
+      <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">StockMesh App Icon Set</h1>
+      <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+        Android adaptive icon (108×108dp canvas, 66dp safe zone), Android 13 monochrome themed icon, Windows multi-size tile, and Play Store 512×512 icon.
+      </p>
+    </header>
+
+    <!-- Row 1: Android Adaptive & Monochrome -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-lg items-stretch">
+
+      <!-- Adaptive 108dp Safe Zone -->
+      <article class="bg-surface-card rounded-lg border border-outline/30 shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Android Adaptive (108dp)</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">White symbol centred inside the 66dp safe circle on solid #006B2C.</p>
+        </div>
+        <div class="flex items-center justify-center py-gutter-md bg-surface-container-low rounded-md">
+          <div class="relative w-[162px] h-[162px] bg-primary flex items-center justify-center rounded-md">
+            <div class="w-[96px] h-[96px] rounded-full border border-dashed border-on-primary/60 flex items-center justify-center">
+              <svg width="64" height="64" viewBox="0 0 48 48" fill="none" aria-label="StockMesh adaptive icon">
+                <polygon points="24,8 38,16 38,32 24,40 10,32 10,16" stroke="#FFFFFF" stroke-width="3.5" stroke-linejoin="round"></polygon>
+                <line x1="24" y1="8" x2="24" y2="40" stroke="#FFFFFF" stroke-width="3"></line>
+                <line x1="10" y1="16" x2="38" y2="32" stroke="#FFFFFF" stroke-width="3"></line>
+                <line x1="38" y1="16" x2="10" y2="32" stroke="#FFFFFF" stroke-width="3"></line>
+                <circle cx="24" cy="24" r="6" fill="#FFFFFF"></circle>
+                <circle cx="24" cy="8" r="3.5" fill="#FFFFFF"></circle>
+                <circle cx="38" cy="16" r="3.5" fill="#FFFFFF"></circle>
+                <circle cx="38" cy="32" r="3.5" fill="#FFFFFF"></circle>
+                <circle cx="24" cy="40" r="3.5" fill="#FFFFFF"></circle>
+                <circle cx="10" cy="32" r="3.5" fill="#FFFFFF"></circle>
+                <circle cx="10" cy="16" r="3.5" fill="#FFFFFF"></circle>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between font-label text-label-sm text-on-surface-variant">
+          <span>Foreground: White SVG</span>
+          <span>Safe Zone: 66dp</span>
+        </div>
+      </article>
+
+      <!-- Adaptive Masks + Android 13 Monochrome -->
+      <article class="lg:col-span-2 bg-surface-card rounded-lg border border-outline/30 shadow-sm p-gutter-lg flex flex-col justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Launcher Masks &amp; Android 13 Monochrome</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Consistent symbol proportions across circle, squircle, rounded square, and Material You themed icon.</p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-md py-gutter-sm">
+          <!-- Circle -->
+          <div class="flex flex-col items-center gap-gutter-sm">
+            <div class="w-20 h-20 rounded-full bg-primary flex items-center justify-center shadow-sm">
+              <svg width="44" height="44" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <polygon points="24,8 38,16 38,32 24,40 10,32 10,16" stroke="#FFFFFF" stroke-width="3.5" stroke-linejoin="round"></polygon>
+                <line x1="24" y1="8" x2="24" y2="40" stroke="#FFFFFF" stroke-width="3"></line>
+                <line x1="10" y1="16" x2="38" y2="32" stroke="#FFFFFF" stroke-width="3"></line>
+                <line x1="38" y1="16" x2="10" y2="32" stroke="#FFFFFF" stroke-width="3"></line>
+                <circle cx="24" cy="24" r="6" fill="#FFFFFF"></circle>
+                <circle cx="24" cy="8" r="3.5" fill="#FFFFFF"></circle>
+                <circle cx="38" cy="16" r="3.5" fill="#FFFFFF"></circle>
+                <circle cx="38" cy="32" r="3.5" fill="#FFFFFF"></circle>
+                <circle cx="24" cy="40" r="3.5" fill="#FFFFFF"></circle>
+                <circle cx="10" cy="32" r="3.5" fill="#FFFFFF"></circle>
+                <circle cx="10" cy="16" r="3.5" fill="#FFFFFF"></circle>
+              </svg>
+            </div>
+            <span class="font-label text-label-md text-on-surface-variant">Circle</span>
+          </div>
+
+          <!-- Squircle -->
+          <div class="flex flex-col items-center gap-gutter-sm">
+            <div class="w-20 h-20 rounded-xl bg-primary flex items-center justify-center shadow-sm">
+              <svg width="44" height="44" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <polygon points="24,8 38,16 38,32 24,40 10,32 10,16" stroke="#FFFFFF" stroke-width="3.5" stroke-linejoin="round"></polygon>
+                <line x1="24" y1="8" x2="24" y2="40" stroke="#FFFFFF" stroke-width="3"></line>
+                <line x1="10" y1="16" x2="38" y2="32" stroke="#FFFFFF" stroke-width="3"></line>
+                <line x1="38" y1="16" x2="10" y2="32" stroke="#FFFFFF" stroke-width="3"></line>
+                <circle cx="24" cy="24" r="6" fill="#FFFFFF"></circle>
+                <circle cx="24" cy="8" r="3.5" fill="#FFFFFF"></circle>
+                <circle cx="38" cy="16" r="3.5" fill="#FFFFFF"></circle>
+                <circle cx="38" cy="32" r="3.5" fill="#FFFFFF"></circle>
+                <circle cx="24" cy="40" r="3.5" fill="#FFFFFF"></circle>
+                <circle cx="10" cy="32" r="3.5" fill="#FFFFFF"></circle>
+                <circle cx="10" cy="16" r="3.5" fill="#FFFFFF"></circle>
+              </svg>
+            </div>
+            <span class="font-label text-label-md text-on-surface-variant">Squircle</span>
+          </div>
+
+          <!-- Rounded Square -->
+          <div class="flex flex-col items-center gap-gutter-sm">
+            <div class="w-20 h-20 rounded-lg bg-primary flex items-center justify-center shadow-sm">
+              <svg width="44" height="44" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <polygon points="24,8 38,16 38,32 24,40 10,32 10,16" stroke="#FFFFFF" stroke-width="3.5" stroke-linejoin="round"></polygon>
+                <line x1="24" y1="8" x2="24" y2="40" stroke="#FFFFFF" stroke-width="3"></line>
+                <line x1="10" y1="16" x2="38" y2="32" stroke="#FFFFFF" stroke-width="3"></line>
+                <line x1="38" y1="16" x2="10" y2="32" stroke="#FFFFFF" stroke-width="3"></line>
+                <circle cx="24" cy="24" r="6" fill="#FFFFFF"></circle>
+                <circle cx="24" cy="8" r="3.5" fill="#FFFFFF"></circle>
+                <circle cx="38" cy="16" r="3.5" fill="#FFFFFF"></circle>
+                <circle cx="38" cy="32" r="3.5" fill="#FFFFFF"></circle>
+                <circle cx="24" cy="40" r="3.5" fill="#FFFFFF"></circle>
+                <circle cx="10" cy="32" r="3.5" fill="#FFFFFF"></circle>
+                <circle cx="10" cy="16" r="3.5" fill="#FFFFFF"></circle>
+              </svg>
+            </div>
+            <span class="font-label text-label-md text-on-surface-variant">Rounded Square</span>
+          </div>
+
+          <!-- Android 13 Monochrome -->
+          <div class="flex flex-col items-center gap-gutter-sm">
+            <div class="w-20 h-20 rounded-full bg-surface-container flex items-center justify-center border border-outline/40">
+              <svg width="44" height="44" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <polygon points="24,8 38,16 38,32 24,40 10,32 10,16" stroke="#0B1C30" stroke-width="3.5" stroke-linejoin="round"></polygon>
+                <line x1="24" y1="8" x2="24" y2="40" stroke="#0B1C30" stroke-width="3"></line>
+                <line x1="10" y1="16" x2="38" y2="32" stroke="#0B1C30" stroke-width="3"></line>
+                <line x1="38" y1="16" x2="10" y2="32" stroke="#0B1C30" stroke-width="3"></line>
+                <circle cx="24" cy="24" r="6" fill="#0B1C30"></circle>
+                <circle cx="24" cy="8" r="3.5" fill="#0B1C30"></circle>
+                <circle cx="38" cy="16" r="3.5" fill="#0B1C30"></circle>
+                <circle cx="38" cy="32" r="3.5" fill="#0B1C30"></circle>
+                <circle cx="24" cy="40" r="3.5" fill="#0B1C30"></circle>
+                <circle cx="10" cy="32" r="3.5" fill="#0B1C30"></circle>
+                <circle cx="10" cy="16" r="3.5" fill="#0B1C30"></circle>
+              </svg>
+            </div>
+            <span class="font-label text-label-md text-on-surface-variant">Android 13 Mono</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Row 2: Windows Sizes & Play Store 512 + Context Previews -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg items-stretch">
+
+      <!-- Windows Sizes & Play Store -->
+      <article class="bg-surface-card rounded-lg border border-outline/30 shadow-sm p-gutter-lg flex flex-col justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Windows &amp; Play Store Sizes</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Legible from 512px Play Store listing down to 16px Windows taskbar.</p>
+        </div>
+
+        <div class="flex flex-wrap items-end gap-gutter-lg bg-surface-container-low rounded-md p-gutter-lg">
+          <div class="flex flex-col items-center gap-gutter-xs">
+            <div class="w-24 h-24 rounded-lg bg-primary flex items-center justify-center shadow-sm">
+              <svg width="56" height="56" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <polygon points="24,8 38,16 38,32 24,40 10,32 10,16" stroke="#FFFFFF" stroke-width="3.5" stroke-linejoin="round"></polygon>
+                <line x1="24" y1="8" x2="24" y2="40" stroke="#FFFFFF" stroke-width="3"></line>
+                <line x1="10" y1="16" x2="38" y2="32" stroke="#FFFFFF" stroke-width="3"></line>
+                <line x1="38" y1="16" x2="10" y2="32" stroke="#FFFFFF" stroke-width="3"></line>
+                <circle cx="24" cy="24" r="6" fill="#FFFFFF"></circle>
+              </svg>
+            </div>
+            <span class="font-label text-label-sm text-on-surface-variant tabular-nums">512 / 256px</span>
+          </div>
+
+          <div class="flex flex-col items-center gap-gutter-xs">
+            <div class="w-12 h-12 rounded bg-primary flex items-center justify-center">
+              <svg width="28" height="28" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <polygon points="24,8 38,16 38,32 24,40 10,32 10,16" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"></polygon>
+                <circle cx="24" cy="24" r="7" fill="#FFFFFF"></circle>
+              </svg>
+            </div>
+            <span class="font-label text-label-sm text-on-surface-variant tabular-nums">48px</span>
+          </div>
+
+          <div class="flex flex-col items-center gap-gutter-xs">
+            <div class="w-8 h-8 rounded-sm bg-primary flex items-center justify-center">
+              <svg width="20" height="20" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <polygon points="24,8 38,16 38,32 24,40 10,32 10,16" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round"></polygon>
+                <circle cx="24" cy="24" r="8" fill="#FFFFFF"></circle>
+              </svg>
+            </div>
+            <span class="font-label text-label-sm text-on-surface-variant tabular-nums">32px</span>
+          </div>
+
+          <div class="flex flex-col items-center gap-gutter-xs">
+            <div class="w-4 h-4 rounded-sm bg-primary flex items-center justify-center">
+              <svg width="11" height="11" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <polygon points="24,8 38,16 38,32 24,40 10,32 10,16" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round"></polygon>
+                <circle cx="24" cy="24" r="9" fill="#FFFFFF"></circle>
+              </svg>
+            </div>
+            <span class="font-label text-label-sm text-on-surface-variant tabular-nums">16px</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Phone Home Screen & Windows Taskbar Context -->
+      <article class="bg-surface-card rounded-lg border border-outline/30 shadow-sm p-gutter-lg flex flex-col justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Device Context Previews</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Android home screen dock and Windows 11 taskbar placement.</p>
+        </div>
+
+        <div class="flex flex-col gap-gutter-md">
+          <!-- Android Home Screen Strip -->
+          <div class="rounded-lg bg-surface-container p-gutter-md flex items-center justify-around">
+            <div class="flex flex-col items-center gap-gutter-xs">
+              <div class="w-12 h-12 rounded-full bg-secondary text-on-secondary flex items-center justify-center">
+                <span class="material-symbols-rounded" aria-hidden="true">call</span>
+              </div>
+              <span class="font-label text-label-sm text-on-surface">Phone</span>
+            </div>
+            <div class="flex flex-col items-center gap-gutter-xs">
+              <div class="w-12 h-12 rounded-full bg-primary flex items-center justify-center shadow-sm">
+                <svg width="26" height="26" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                  <polygon points="24,8 38,16 38,32 24,40 10,32 10,16" stroke="#FFFFFF" stroke-width="3.5" stroke-linejoin="round"></polygon>
+                  <circle cx="24" cy="24" r="6" fill="#FFFFFF"></circle>
+                </svg>
+              </div>
+              <span class="font-label text-label-sm font-semibold text-on-surface">StockMesh</span>
+            </div>
+            <div class="flex flex-col items-center gap-gutter-xs">
+              <div class="w-12 h-12 rounded-full bg-surface-card text-on-surface-variant flex items-center justify-center border border-outline/40">
+                <span class="material-symbols-rounded" aria-hidden="true">photo_camera</span>
+              </div>
+              <span class="font-label text-label-sm text-on-surface">Camera</span>
+            </div>
+            <div class="flex flex-col items-center gap-gutter-xs">
+              <div class="w-12 h-12 rounded-full bg-surface-card text-on-surface-variant flex items-center justify-center border border-outline/40">
+                <span class="material-symbols-rounded" aria-hidden="true">calculate</span>
+              </div>
+              <span class="font-label text-label-sm text-on-surface">Calculator</span>
+            </div>
+          </div>
+
+          <!-- Windows Taskbar Strip -->
+          <div class="rounded-md bg-on-surface text-on-primary px-gutter-md py-gutter-sm flex items-center justify-between">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-rounded text-title-lg text-surface-container" aria-hidden="true">window</span>
+              <div class="w-8 h-8 rounded-sm bg-primary flex items-center justify-center border border-accent/50">
+                <svg width="18" height="18" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                  <polygon points="24,8 38,16 38,32 24,40 10,32 10,16" stroke="#FFFFFF" stroke-width="4.5" stroke-linejoin="round"></polygon>
+                  <circle cx="24" cy="24" r="7" fill="#FFFFFF"></circle>
+                </svg>
+              </div>
+              <span class="material-symbols-rounded text-title-lg text-surface-container" aria-hidden="true">folder</span>
+            </div>
+            <span class="font-label text-label-sm text-surface-container tabular-nums">10:42 AM · Windows Taskbar</span>
+          </div>
+        </div>
+      </article>
+
+    </section>
+
+  </div>
+
+
+
+</body></html>

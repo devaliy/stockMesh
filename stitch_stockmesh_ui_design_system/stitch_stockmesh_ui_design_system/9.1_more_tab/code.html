@@ -1,0 +1,268 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>More — StockMesh</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#006B2C',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#00873A',
+        'on-primary-container': '#FFFFFF',
+        'primary-tint': '#E9F4E5',
+        'accent': '#62DF7D',
+        'on-accent': '#002109',
+        'secondary': '#0051D5',
+        'on-secondary': '#FFFFFF',
+        'tertiary': '#712AE2',
+        'on-tertiary': '#FFFFFF',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'offline': '#64748B',
+        'on-offline': '#FFFFFF',
+        'offline-container': '#E2E8F0',
+        'on-offline-container': '#0F172A',
+        'surface': '#F8F9FF',
+        'on-surface': '#0B1C30',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#0B1C30',
+        'surface-container-low': '#EFF4FF',
+        'surface-container': '#E5EEFF',
+        'on-surface-variant': '#3E4A3D',
+        'outline': '#BDCABA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[884px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <div class="min-h-[884px] max-w-[412px] mx-auto bg-surface flex flex-col pb-[88px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-20 bg-surface border-b border-outline/30 px-page-margin py-gutter-sm flex items-center justify-between gap-gutter-sm">
+      <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">More</h1>
+      <span data-component-id="badge-sync-live" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-primary-tint text-primary font-label text-label-md uppercase">
+        <span class="w-2 h-2 rounded-full bg-primary" aria-hidden="true"></span>
+        <span data-design-text-token="label-md">LIVE</span>
+      </span>
+    </header>
+
+    <main class="px-page-margin pt-gutter-md flex flex-col gap-gutter-md">
+
+      <!-- Amber Backup Reminder Banner -->
+      <a href="#backup" role="alert" class="rounded-lg bg-warning-container p-gutter-md flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-rounded text-on-warning-container" aria-hidden="true">warning</span>
+          <span class="font-body text-body-md font-semibold text-on-warning-container">Last backup 9 days ago — Back up now</span>
+        </div>
+        <span class="material-symbols-rounded text-on-warning-container shrink-0" aria-hidden="true">chevron_right</span>
+      </a>
+
+      <!-- Profile Card -->
+      <section class="bg-surface-card rounded-lg border border-outline/30 shadow-sm p-gutter-md flex items-center gap-gutter-md">
+        <div class="w-12 h-12 rounded-full bg-primary text-on-primary font-title text-title-lg inline-flex items-center justify-center shrink-0">NE</div>
+        <div class="flex flex-col min-w-0">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Ngozi Eze · Owner</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Mama Ngozi Stores</p>
+        </div>
+      </section>
+
+      <!-- Group: Business -->
+      <section class="flex flex-col gap-gutter-xs">
+        <h3 class="font-label text-label-md uppercase text-on-surface-variant px-gutter-xs">Business</h3>
+        <div class="bg-surface-card rounded-lg border border-outline/30 shadow-sm divide-y divide-outline/30">
+          <a href="#company" class="min-h-[52px] px-gutter-md flex items-center justify-between gap-gutter-sm hover:bg-surface-container-low">
+            <span class="flex items-center gap-gutter-md"><span class="material-symbols-rounded text-on-surface-variant" aria-hidden="true">business</span><span>Company info</span></span>
+            <span class="material-symbols-rounded text-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="#stores" class="min-h-[52px] px-gutter-md flex items-center justify-between gap-gutter-sm hover:bg-surface-container-low">
+            <span class="flex items-center gap-gutter-md"><span class="material-symbols-rounded text-on-surface-variant" aria-hidden="true">store</span><span>Stores</span></span>
+            <span class="material-symbols-rounded text-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="#users" class="min-h-[52px] px-gutter-md flex items-center justify-between gap-gutter-sm hover:bg-surface-container-low">
+            <span class="flex items-center gap-gutter-md"><span class="material-symbols-rounded text-on-surface-variant" aria-hidden="true">group</span><span>Users &amp; permissions</span></span>
+            <span class="material-symbols-rounded text-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Group: Sales setup -->
+      <section class="flex flex-col gap-gutter-xs">
+        <h3 class="font-label text-label-md uppercase text-on-surface-variant px-gutter-xs">Sales setup</h3>
+        <div class="bg-surface-card rounded-lg border border-outline/30 shadow-sm divide-y divide-outline/30">
+          <a href="#categories" class="min-h-[52px] px-gutter-md flex items-center justify-between gap-gutter-sm hover:bg-surface-container-low">
+            <span class="flex items-center gap-gutter-md"><span class="material-symbols-rounded text-on-surface-variant" aria-hidden="true">label</span><span>Categories</span></span>
+            <span class="material-symbols-rounded text-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="#taxes" class="min-h-[52px] px-gutter-md flex items-center justify-between gap-gutter-sm hover:bg-surface-container-low">
+            <span class="flex items-center gap-gutter-md"><span class="material-symbols-rounded text-on-surface-variant" aria-hidden="true">percent</span><span>Taxes</span></span>
+            <span class="material-symbols-rounded text-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="#payment-types" class="min-h-[52px] px-gutter-md flex items-center justify-between gap-gutter-sm hover:bg-surface-container-low">
+            <span class="flex items-center gap-gutter-md"><span class="material-symbols-rounded text-on-surface-variant" aria-hidden="true">payments</span><span>Payment types</span></span>
+            <span class="material-symbols-rounded text-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="#preferences" class="min-h-[52px] px-gutter-md flex items-center justify-between gap-gutter-sm hover:bg-surface-container-low">
+            <span class="flex items-center gap-gutter-md"><span class="material-symbols-rounded text-on-surface-variant" aria-hidden="true">tune</span><span>Preferences</span></span>
+            <span class="material-symbols-rounded text-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Group: People -->
+      <section class="flex flex-col gap-gutter-xs">
+        <h3 class="font-label text-label-md uppercase text-on-surface-variant px-gutter-xs">People</h3>
+        <div class="bg-surface-card rounded-lg border border-outline/30 shadow-sm divide-y divide-outline/30">
+          <a href="#customers" class="min-h-[52px] px-gutter-md flex items-center justify-between gap-gutter-sm hover:bg-surface-container-low">
+            <span class="flex items-center gap-gutter-md"><span class="material-symbols-rounded text-on-surface-variant" aria-hidden="true">person</span><span>Customers</span></span>
+            <span class="material-symbols-rounded text-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="#suppliers" class="min-h-[52px] px-gutter-md flex items-center justify-between gap-gutter-sm hover:bg-surface-container-low">
+            <span class="flex items-center gap-gutter-md"><span class="material-symbols-rounded text-on-surface-variant" aria-hidden="true">local_shipping</span><span>Suppliers</span></span>
+            <span class="material-symbols-rounded text-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Group: Data -->
+      <section class="flex flex-col gap-gutter-xs">
+        <h3 class="font-label text-label-md uppercase text-on-surface-variant px-gutter-xs">Data</h3>
+        <div class="bg-surface-card rounded-lg border border-outline/30 shadow-sm divide-y divide-outline/30">
+          <a href="#backup" class="min-h-[52px] px-gutter-md flex items-center justify-between gap-gutter-sm hover:bg-surface-container-low">
+            <span class="flex items-center gap-gutter-md"><span class="material-symbols-rounded text-on-surface-variant" aria-hidden="true">backup</span><span>Backup &amp; restore</span></span>
+            <span class="material-symbols-rounded text-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="#devices" class="min-h-[52px] px-gutter-md flex items-center justify-between gap-gutter-sm hover:bg-surface-container-low">
+            <span class="flex items-center gap-gutter-md"><span class="material-symbols-rounded text-on-surface-variant" aria-hidden="true">devices</span><span>Devices</span></span>
+            <span class="material-symbols-rounded text-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="#connection" class="min-h-[52px] px-gutter-md flex items-center justify-between gap-gutter-sm hover:bg-surface-container-low">
+            <span class="flex items-center gap-gutter-md"><span class="material-symbols-rounded text-on-surface-variant" aria-hidden="true">wifi</span><span>Connection</span></span>
+            <span class="material-symbols-rounded text-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Group: Account -->
+      <section class="flex flex-col gap-gutter-xs">
+        <h3 class="font-label text-label-md uppercase text-on-surface-variant px-gutter-xs">Account</h3>
+        <div class="bg-surface-card rounded-lg border border-outline/30 shadow-sm divide-y divide-outline/30">
+          <a href="#account" class="min-h-[52px] px-gutter-md flex items-center justify-between gap-gutter-sm hover:bg-surface-container-low">
+            <span class="flex items-center gap-gutter-md"><span class="material-symbols-rounded text-on-surface-variant" aria-hidden="true">manage_accounts</span><span>My account</span></span>
+            <span class="material-symbols-rounded text-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+          <a href="#change-pin" class="min-h-[52px] px-gutter-md flex items-center justify-between gap-gutter-sm hover:bg-surface-container-low">
+            <span class="flex items-center gap-gutter-md"><span class="material-symbols-rounded text-on-surface-variant" aria-hidden="true">pin</span><span>Change PIN</span></span>
+            <span class="material-symbols-rounded text-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </a>
+          <button type="button" class="w-full min-h-[52px] px-gutter-md flex items-center justify-between gap-gutter-sm text-error hover:bg-error-container/30">
+            <span class="flex items-center gap-gutter-md font-semibold"><span class="material-symbols-rounded" aria-hidden="true">logout</span><span>Sign out</span></span>
+            <span class="material-symbols-rounded" aria-hidden="true">chevron_right</span>
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation (More active) -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[412px] bg-surface-card border-t border-outline/30 px-gutter-xs py-gutter-xs grid grid-cols-5 z-30">
+      <a href="#sell" class="min-h-[56px] flex flex-col items-center justify-center gap-gutter-xs text-on-surface-variant">
+        <span class="material-symbols-rounded text-headline-lg" aria-hidden="true">point_of_sale</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Sell</span>
+      </a>
+      <a href="#stock" class="min-h-[56px] flex flex-col items-center justify-center gap-gutter-xs text-on-surface-variant">
+        <span class="material-symbols-rounded text-headline-lg" aria-hidden="true">inventory_2</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Stock</span>
+      </a>
+      <a href="#products" class="min-h-[56px] flex flex-col items-center justify-center gap-gutter-xs text-on-surface-variant">
+        <span class="material-symbols-rounded text-headline-lg" aria-hidden="true">category</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Products</span>
+      </a>
+      <a href="#reports" class="min-h-[56px] flex flex-col items-center justify-center gap-gutter-xs text-on-surface-variant">
+        <span class="material-symbols-rounded text-headline-lg" aria-hidden="true">bar_chart</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Reports</span>
+      </a>
+      <a href="#more" aria-current="page" class="min-h-[56px] flex flex-col items-center justify-center gap-gutter-xs text-primary">
+        <span class="material-symbols-rounded text-headline-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">more_horiz</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">More</span>
+      </a>
+    </nav>
+
+  </div>
+
+
+
+</body></html>

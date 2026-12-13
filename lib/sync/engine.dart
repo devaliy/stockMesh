@@ -50,6 +50,7 @@ class SyncEngine {
 
     final server = HubServer(
       db: db,
+      sequencer: _ref.read(sequencerProvider),
       onClientCountChanged: (count) {
         _ref.read(connectedDeviceCountProvider.notifier).state = count;
         HubForeground.updateConnectedCount(count);
@@ -73,8 +74,9 @@ class SyncEngine {
     }
 
     _advertiser = HubAdvertiser();
+    final company = await db.referenceDao.setting('company');
     unawaited(_advertiser!
-        .start(businessName: bootstrap.businessName)
+        .start(businessName: (company?['businessName'] as String?) ?? 'StockMesh')
         .catchError((Object _) {}));
 
     await HubForeground.requestNotificationPermission();
@@ -113,24 +115,19 @@ class SyncEngine {
         };
       },
       onRevoked: _wipeAndReonboard,
+      onNotice: (message) =>
+          _ref.read(syncNoticeProvider.notifier).state = message,
     );
     _client = client;
     client.start();
   }
 
-  /// Revocation (§6.5): wipe the local replica and return to onboarding.
+  /// Revocation: wipe the local replica and return to onboarding.
   Future<void> _wipeAndReonboard() async {
-    final db = _ref.read(databaseProvider);
-    await db.transaction(() async {
-      await db.delete(db.stockEvents).go();
-      await db.delete(db.stockLevels).go();
-      await db.delete(db.products).go();
-      await db.delete(db.staff).go();
-      await db.delete(db.devices).go();
-      await db.delete(db.appState).go();
-    });
+    await _ref.read(databaseProvider).wipeAll();
     _started = false;
     _client = null;
+    _ref.read(sessionProvider.notifier).signOut();
     _ref.invalidate(bootstrapProvider);
   }
 

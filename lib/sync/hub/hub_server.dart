@@ -8,64 +8,60 @@ import 'sequencer.dart';
 
 /// The Hub's connection registry and fan-out point.
 ///
-/// Transport-agnostic: anything that can produce [Transport]s can attach
-/// clients (a real ServerSocket in M4, memory pipes in tests). Owns the
-/// [Sequencer] — the single writer that keeps hub_seq gapless (§1.2) — and
-/// re-broadcasts accepted events to every other STREAMING session.
+/// Transport-agnostic: a real ServerSocket or in-memory pipes in tests. It
+/// listens to the [Sequencer]'s output and pushes new events and reference
+/// rows to every STREAMING session.
 class HubServer {
   HubServer({
     required AppDatabase db,
+    required this.sequencer,
     this.onLog,
     this.onClientCountChanged,
     this.onOnlineDevicesChanged,
   }) : _db = db {
-    sequencer = Sequencer(db);
-    _selfSequencer = HubSelfSequencer(db, sequencer, (sequenced) {
-      broadcastEvents(sequenced, exceptSession: null);
-    });
+    _selfSequencer = HubSelfSequencer(db, sequencer);
   }
 
   /// The device_id the Hub stamps on frames it sends.
   static const hubWireId = 'hub';
 
   final AppDatabase _db;
+  final Sequencer sequencer;
   final void Function(String message)? onLog;
   final void Function(int count)? onClientCountChanged;
   final void Function(Set<String> deviceIds)? onOnlineDevicesChanged;
 
-  late final Sequencer sequencer;
   late final HubSelfSequencer _selfSequencer;
 
   final _sessions = <HubSession>[];
   final _streaming = <HubSession>{};
+  StreamSubscription<SequencedBatch>? _eventsSub;
+  StreamSubscription<List<WireRef>>? _refsSub;
 
-  StreamSubscription<List<Product>>? _productWatch;
-  StreamSubscription<List<StaffData>>? _staffWatch;
-  bool _refWatchPrimed = false;
-  bool _staffWatchPrimed = false;
-
-  /// Hook for the pairing service (M5) — set before attach()ing transports.
+  /// Hook for the pairing service — set before attach()ing transports.
   Future<bool> Function(Transport transport, String raw)? pairingHandler;
 
-  /// Starts hub-side background work: sequencing the Hub's own local writes
-  /// and pushing REF_UPDATE when reference data changes.
   void start() {
     _selfSequencer.start();
-    _productWatch ??= _db.productsDao.watchSearch('').listen((_) {
-      // First emission is the current state, not a change.
-      if (_refWatchPrimed) _broadcastRefUpdate();
-      _refWatchPrimed = true;
+    _eventsSub ??= sequencer.onSequenced.listen((batch) {
+      final payload = EventBroadcastPayload(events: batch.events).toJson();
+      for (final s in List.of(_streaming)) {
+        if (s.sessionId == batch.originSessionId) continue;
+        s.sendFromServer(MsgType.eventBroadcast, payload);
+      }
     });
-    _staffWatch ??= _db.staffDao.watchActive().listen((_) {
-      if (_staffWatchPrimed) _broadcastRefUpdate();
-      _staffWatchPrimed = true;
+    _refsSub ??= sequencer.onRefsApplied.listen((refs) {
+      if (refs.isEmpty) return;
+      final payload = RefUpdatePayload(refs: refs).toJson();
+      for (final s in List.of(_streaming)) {
+        s.sendFromServer(MsgType.refUpdate, payload);
+      }
     });
   }
 
   /// Adopts an incoming connection. The first frame decides: a PAIR_REQUEST
-  /// goes to the pairing handler; anything else starts a normal session.
-  /// Frames are processed strictly in arrival order (futures are chained),
-  /// which the HELLO → CATCH_UP → STREAMING handshake depends on.
+  /// goes to the pairing handler; anything else starts a session. Frames
+  /// are processed strictly in arrival order.
   void attach(Transport transport) {
     HubSession? session;
     var pairing = false;
@@ -88,6 +84,13 @@ class HubServer {
       await session!.handleRaw(raw);
     }
 
+    void closed() {
+      chain = chain.then((_) {
+        session?.onTransportClosed();
+        if (session == null) transport.close();
+      });
+    }
+
     transport.incoming.listen((raw) {
       chain = chain.then((_) async {
         if (pairing) return;
@@ -96,18 +99,8 @@ class HubServer {
         } else {
           await session!.handleRaw(raw);
         }
-      });
-    }, onDone: () {
-      chain = chain.then((_) {
-        session?.onTransportClosed();
-        if (session == null) transport.close();
-      });
-    }, onError: (Object _) {
-      chain = chain.then((_) {
-        session?.onTransportClosed();
-        if (session == null) transport.close();
-      });
-    });
+      }).catchError((Object e) => log('Session error: $e'));
+    }, onDone: closed, onError: (Object _) => closed());
   }
 
   void registerStreaming(HubSession session) {
@@ -133,31 +126,7 @@ class HubServer {
 
   int get streamingCount => _streaming.length;
 
-  /// Fans sequenced events out to every STREAMING session except the
-  /// submitter (which learns its assignments via EVENT_ACCEPT).
-  void broadcastEvents(List<WireEvent> events, {HubSession? exceptSession}) {
-    if (events.isEmpty) return;
-    final payload = EventBroadcastPayload(events: events).toJson();
-    for (final session in List.of(_streaming)) {
-      if (identical(session, exceptSession)) continue;
-      session.sendFromServer(MsgType.eventBroadcast, payload);
-    }
-  }
-
-  Future<void> _broadcastRefUpdate() async {
-    final products =
-        (await _db.productsDao.getAll()).map(WireProduct.fromRow).toList();
-    final staff =
-        (await _db.staffDao.getAll()).map(WireStaff.fromRow).toList();
-    final payload =
-        RefUpdatePayload(products: products, staff: staff).toJson();
-    for (final session in List.of(_streaming)) {
-      session.sendFromServer(MsgType.refUpdate, payload);
-    }
-  }
-
-  /// Disconnects a device immediately (used after revocation so the next
-  /// HELLO gets bounced rather than waiting for a timeout).
+  /// Disconnects a device immediately (after revocation).
   void kick(String deviceId) {
     for (final session in List.of(_sessions)) {
       if (session.deviceId == deviceId) session.close();
@@ -167,10 +136,11 @@ class HubServer {
   void log(String message) => onLog?.call(message);
 
   Future<void> shutdown() async {
-    await _productWatch?.cancel();
-    await _staffWatch?.cancel();
-    _productWatch = null;
-    _staffWatch = null;
+    await _selfSequencer.stop();
+    await _eventsSub?.cancel();
+    await _refsSub?.cancel();
+    _eventsSub = null;
+    _refsSub = null;
     for (final session in List.of(_sessions)) {
       session.close();
     }

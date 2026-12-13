@@ -1,176 +1,110 @@
 import 'dart:math';
 
-import 'package:drift/drift.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stockmesh/data/db/database.dart';
-import 'package:stockmesh/domain/inventory_service.dart';
+import 'package:stockmesh/data/ref/ref_registry.dart';
 import 'package:stockmesh/domain/models/event_type.dart';
-import 'package:stockmesh/security/message_auth.dart';
-import 'package:stockmesh/sync/client/sync_client.dart';
-import 'package:stockmesh/sync/hub/hub_server.dart';
-import 'package:stockmesh/sync/transport/memory_transport.dart';
 
-import 'helpers/test_db.dart';
+import 'helpers/cluster.dart';
 
-/// §11 property test: random interleavings of writes and disconnects across
-/// 1 hub + 2 clients must always converge — identical projections on all
-/// three nodes, each equal to the sum of its events.
+/// Property test: random interleavings of stock writes, product edits and
+/// disconnects across 1 Hub + 2 clients must always converge: identical
+/// event logs, projections and reference rows on every node, each projection
+/// equal to the sum of its events.
 ///
-/// Seeds per run: pass `--dart-define=CONVERGENCE_SEEDS=100` in CI; the
-/// default keeps local runs quick while still probing many interleavings.
-const _seedCount =
-    int.fromEnvironment('CONVERGENCE_SEEDS', defaultValue: 12);
+/// Pass `--dart-define=CONVERGENCE_SEEDS=100` in CI for a deeper run.
+const _seedCount = int.fromEnvironment('CONVERGENCE_SEEDS', defaultValue: 12);
 
-const _products = ['p-alpha', 'p-beta', 'p-gamma'];
+const _products = [TestCluster.productId, TestCluster.product2Id];
+const _stores = [TestCluster.storeId, 'store-2'];
 
 Future<void> _runSeed(int seed) async {
   final random = Random(seed);
-
-  final hubDb = testDb();
-  final hubInventory = InventoryService(hubDb);
-  for (final id in _products) {
-    await hubDb.productsDao.upsertProduct(ProductsCompanion.insert(
-      id: id,
-      name: id,
-      sellingPrice: const Value(1000),
+  final cluster = await TestCluster.create();
+  await cluster.hub.sequencer!.applySystemRef(
+    RefEntityName.store,
+    'store-2',
+    const Store(
+      id: 'store-2',
+      name: 'Warehouse',
+      isSellingPoint: false,
+      isActive: true,
+      refVersion: 0,
       updatedAt: 1,
-    ));
-  }
-  final server = HubServer(db: hubDb);
-  server.start();
+    ).toJson(),
+  );
 
-  final nodes = <({
-    AppDatabase db,
-    InventoryService inventory,
-    SyncClient client,
-    List<MemoryTransportPair> pairs,
-    String id,
-  })>[];
-
+  final nodes = [cluster.hub];
+  final ids = ['hub'];
   for (var i = 0; i < 2; i++) {
-    final deviceId = 'client-$i';
-    final secret = MessageAuth.randomSecretHex();
-    await hubDb.devicesDao.upsertDevice(DevicesCompanion.insert(
-      deviceId: deviceId,
-      displayName: deviceId,
-      role: 'ATTENDANT',
-      secretHash: secret,
-    ));
-    final db = testDb();
-    final inventory = InventoryService(db);
-    final pairs = <MemoryTransportPair>[];
-    final client = SyncClient(
-      db: db,
-      inventoryService: inventory,
-      deviceId: deviceId,
-      secretHex: secret,
-      enablePing: false,
-      backoff: (_) => const Duration(milliseconds: 5),
-      connector: () async {
-        final pair = MemoryTransportPair();
-        pairs.add(pair);
-        server.attach(pair.server);
-        return pair.client;
-      },
-    );
+    final (node, client) = await cluster.addClient('client-$i');
     client.start();
-    nodes.add((
-      db: db,
-      inventory: inventory,
-      client: client,
-      pairs: pairs,
-      id: deviceId,
-    ));
+    nodes.add(node);
+    ids.add('client-$i');
+  }
+  for (final c in cluster.syncClients) {
+    await c.untilLive();
   }
 
-  // Random walk: writes on random nodes, interleaved with disconnects.
-  final writers = <({InventoryService inventory, String id})>[
-    (inventory: hubInventory, id: 'hub'),
-    for (final n in nodes) (inventory: n.inventory, id: n.id),
-  ];
   final opCount = 30 + random.nextInt(30);
   for (var op = 0; op < opCount; op++) {
     final roll = random.nextInt(10);
-    if (roll < 8) {
-      final writer = writers[random.nextInt(writers.length)];
-      final type = random.nextBool()
-          ? StockEventType.receive
-          : StockEventType.adjust;
+    final w = random.nextInt(nodes.length);
+    final node = nodes[w];
+    if (roll < 7) {
+      final type =
+          random.nextBool() ? StockEventType.receive : StockEventType.adjust;
       final magnitude = 1 + random.nextInt(9);
       final delta = type == StockEventType.receive
           ? magnitude
           : (random.nextBool() ? magnitude : -magnitude);
-      await writer.inventory.recordLocalEvent(
-        productId: _products[random.nextInt(_products.length)],
-        type: type,
-        quantityDelta: delta,
-        deviceId: writer.id,
-        staffRef: 'admin',
+      await node.move(_products[random.nextInt(_products.length)], type, delta,
+          deviceId: ids[w], storeId: _stores[random.nextInt(_stores.length)]);
+    } else if (roll < 8) {
+      final owner = await node.staff(TestCluster.ownerRef);
+      final id = _products[random.nextInt(_products.length)];
+      await node.refs.save(
+        entity: RefEntityName.product,
+        id: id,
+        data: productJson(id, 'Name $seed-$op', price: 100 * (op + 1)),
+        actor: owner,
       );
-    } else {
-      // Sever a random client's current link; backoff redials automatically.
-      final node = nodes[random.nextInt(nodes.length)];
-      if (node.pairs.isNotEmpty) {
-        await node.pairs.last.cut();
-      }
+    } else if (cluster.pairs.isNotEmpty) {
+      await cluster.pairs[random.nextInt(cluster.pairs.length)].cut();
     }
     if (random.nextInt(4) == 0) {
       await Future<void>.delayed(Duration(milliseconds: random.nextInt(10)));
     }
   }
 
-  // Convergence: all nodes hold every event and identical projections.
-  final deadline = DateTime.now().add(const Duration(seconds: 15));
+  Future<String> snapshot(AppDatabase db) async {
+    final products = await db.productsDao.getActive();
+    products.sort((a, b) => a.id.compareTo(b.id));
+    final l = await levels(db);
+    l.removeWhere((_, q) => q == 0);
+    return '${await db.eventsDao.count()}|'
+        '${(await db.eventsDao.pending()).length}|'
+        '${await db.refOutboxDao.pending().then((p) => p.length)}|'
+        '${products.map((p) => '${p.id}:${p.name}:${p.sellingPrice}').join(',')}|'
+        '${(l.entries.toList()..sort((a, b) => a.key.compareTo(b.key))).join(',')}';
+  }
+
+  final deadline = DateTime.now().add(const Duration(seconds: 20));
   while (true) {
-    final hubPending = await hubDb.eventsDao.pending();
-    final counts = [
-      await hubDb.eventsDao.count(),
-      for (final n in nodes) await n.db.eventsDao.count(),
-    ];
-    final pendings = [
-      hubPending.length,
-      for (final n in nodes) (await n.db.eventsDao.pending()).length,
-    ];
-    final allEqual = counts.toSet().length == 1;
-    final nonePending = pendings.every((p) => p == 0);
-    if (allEqual && nonePending) break;
+    final snaps = [for (final n in nodes) await snapshot(n.db)];
+    final settled = snaps.toSet().length == 1 &&
+        (await cluster.hub.db.eventsDao.pending()).isEmpty &&
+        snaps.first.split('|')[1] == '0' &&
+        snaps.first.split('|')[2] == '0';
+    if (settled) break;
     if (DateTime.now().isAfter(deadline)) {
-      fail('seed $seed did not converge: counts=$counts pending=$pendings');
+      fail('seed $seed did not converge:\n${snaps.join('\n')}');
     }
     await Future<void>.delayed(const Duration(milliseconds: 25));
   }
 
-  Future<Map<String, int>> levelsOf(AppDatabase db) async {
-    final rows = await db.projectionDao.getAll();
-    return {
-      for (final r in rows)
-        if (r.quantity != 0) r.productId: r.quantity
-    };
-  }
-
-  final reference = await levelsOf(hubDb);
-  for (final n in nodes) {
-    expect(await levelsOf(n.db), reference,
-        reason: 'seed $seed: ${n.id} projection diverged');
-  }
-  // Golden rule (§11): projection == sum(events) everywhere.
-  await hubInventory.rebuildProjection();
-  expect(await levelsOf(hubDb), reference, reason: 'seed $seed: hub rebuild');
-  for (final n in nodes) {
-    final before = await levelsOf(n.db);
-    await n.inventory.rebuildProjection();
-    expect(await levelsOf(n.db), before,
-        reason: 'seed $seed: ${n.id} rebuild');
-  }
-
-  for (final n in nodes) {
-    await n.client.stop();
-  }
-  await server.shutdown();
-  for (final n in nodes) {
-    await n.db.close();
-  }
-  await hubDb.close();
+  await expectConverged(nodes);
+  await cluster.dispose();
 }
 
 void main() {

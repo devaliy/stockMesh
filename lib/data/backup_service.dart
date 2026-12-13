@@ -8,32 +8,38 @@ import '../core/result.dart';
 import '../domain/inventory_service.dart';
 import 'db/daos/app_state_dao.dart';
 import 'db/database.dart';
+import 'ref/ref_registry.dart';
 
 /// Encrypted backup/restore (design.md §7).
 ///
 /// File layout: `SMBK1` magic · 16-byte PBKDF2 salt · 12-byte AES-GCM nonce
 /// · 16-byte MAC · ciphertext. The plaintext is a zip holding one JSON dump
-/// of every table. The key derives from the Admin PIN via PBKDF2-HMAC-SHA256
-/// (200k rounds) — losing the PIN means losing the backup, which is the
-/// accepted trade for a fully offline product.
+/// of every table. The key derives from a backup password (8+ characters,
+/// chosen when backing up) via PBKDF2-HMAC-SHA256, 200k rounds. A 4-digit
+/// PIN is NOT used: 10,000 guesses would crack a stolen file in minutes.
+/// Losing the password means losing the backup.
 class BackupService {
   BackupService(this._db);
 
-  static const _magic = [0x53, 0x4D, 0x42, 0x4B, 0x31]; // "SMBK1"
+  static const _magic = [0x53, 0x4D, 0x42, 0x4B, 0x32]; // "SMBK2"
+  static const minPasswordLength = 8;
   static const _iterations = 200000;
 
   final AppDatabase _db;
 
-  Future<SecretKey> _deriveKey(String adminPin, List<int> salt) {
+  Future<SecretKey> _deriveKey(String password, List<int> salt) {
     final pbkdf2 = Pbkdf2(
       macAlgorithm: Hmac.sha256(),
       iterations: _iterations,
       bits: 256,
     );
-    return pbkdf2.deriveKeyFromPassword(password: adminPin, nonce: salt);
+    return pbkdf2.deriveKeyFromPassword(password: password, nonce: salt);
   }
 
-  Future<Uint8List> createBackup(String adminPin) async {
+  Future<Uint8List> createBackup(String password) async {
+    if (password.length < minPasswordLength) {
+      throw ArgumentError('Backup password must be at least $minPasswordLength characters');
+    }
     final dump = await _dumpTables();
     final json = utf8.encode(jsonEncode(dump));
 
@@ -44,7 +50,7 @@ class BackupService {
     final algorithm = AesGcm.with256bits();
     final salt = algorithm.newNonce() + algorithm.newNonce(); // 24 → trim 16
     final saltBytes = salt.sublist(0, 16);
-    final key = await _deriveKey(adminPin, saltBytes);
+    final key = await _deriveKey(password, saltBytes);
     final box = await algorithm.encrypt(zipped, secretKey: key);
 
     final out = BytesBuilder()
@@ -59,7 +65,7 @@ class BackupService {
   }
 
   Future<Result<String>> restoreBackup(
-      Uint8List bytes, String adminPin) async {
+      Uint8List bytes, String password) async {
     if (bytes.length < 5 + 16 + 12 + 16 + 1) {
       return const Err('That file is not a StockMesh backup.');
     }
@@ -74,7 +80,7 @@ class BackupService {
     final cipherText = bytes.sublist(49);
 
     final algorithm = AesGcm.with256bits();
-    final key = await _deriveKey(adminPin, salt);
+    final key = await _deriveKey(password, salt);
     final List<int> zipped;
     try {
       zipped = await algorithm.decrypt(
@@ -82,7 +88,7 @@ class BackupService {
         secretKey: key,
       );
     } on SecretBoxAuthenticationError {
-      return const Err('Wrong PIN for this backup.');
+      return const Err('Wrong password for this backup.');
     }
 
     final Map<String, dynamic> dump;
@@ -96,78 +102,80 @@ class BackupService {
       return const Err('Backup is damaged.');
     }
 
-    await _loadTables(dump);
+    try {
+      await _loadTables(dump); // one transaction: a failure leaves no trace
+    } on FormatException {
+      return const Err('This backup was made by a newer or older StockMesh version.');
+    } catch (_) {
+      return const Err('Backup is damaged.');
+    }
     // Rebuild the projection from the restored log (§7) — the projection in
     // the file is ignored on purpose: events are the only truth.
     await InventoryService(_db).rebuildProjection();
-    final business =
-        (dump['app_state'] as Map<String, dynamic>?)?['business_name'];
-    return Ok(business is String ? business : '');
+    final company = await _db.referenceDao.setting('company');
+    return Ok((company?['businessName'] as String?) ?? '');
   }
 
   Future<Map<String, dynamic>> _dumpTables() async {
-    final products = await _db.productsDao.getAll();
-    final events = await _db.eventsDao.allEvents();
-    final devices = await _db.devicesDao.getAll();
-    final staff = await _db.staffDao.getAll();
-    final state = await _db.appStateDao.getAll();
-
     return {
-      'version': 1,
+      'version': 2,
       'exported_at': DateTime.now().millisecondsSinceEpoch,
-      'products': [for (final p in products) p.toJson()],
-      'stock_events': [for (final e in events) e.toJson()],
-      'devices': [for (final d in devices) d.toJson()],
-      'staff': [for (final s in staff) s.toJson()],
-      'app_state': state,
+      for (final e in refEntities.values)
+        'ref_${e.name}': await e.changedSince(_db, -1),
+      'stock_events': [
+        for (final e in await _db.eventsDao.allEvents()) e.toJson()
+      ],
+      'devices': [for (final d in await _db.devicesDao.getAll()) d.toJson()],
+      'app_state': await _db.appStateDao.getAll(),
     };
   }
 
   Future<void> _loadTables(Map<String, dynamic> dump) async {
-    List<Map<String, dynamic>> rows(String key) =>
-        [for (final r in (dump[key] as List? ?? const [])) (r as Map).cast<String, dynamic>()];
+    if (dump['version'] != 2) {
+      throw const FormatException('Unsupported backup version');
+    }
+    List<Map<String, dynamic>> rows(String key) => [
+          for (final r in (dump[key] as List? ?? const []))
+            (r as Map).cast<String, dynamic>()
+        ];
 
     await _db.transaction(() async {
-      await _db.delete(_db.stockEvents).go();
-      await _db.delete(_db.stockLevels).go();
-      await _db.delete(_db.products).go();
-      await _db.delete(_db.staff).go();
-      await _db.delete(_db.devices).go();
-      await _db.delete(_db.appState).go();
-
-      for (final row in rows('products')) {
-        await _db
-            .into(_db.products)
-            .insert(Product.fromJson(row).toCompanion(false));
+      await _db.wipeAll();
+      for (final e in refEntities.values) {
+        for (final row in rows('ref_${e.name}')) {
+          await e.upsert(_db, row);
+        }
       }
       for (final row in rows('stock_events')) {
         await _db
             .into(_db.stockEvents)
             .insert(StockEvent.fromJson(row).toCompanion(false));
       }
-      for (final row in rows('staff')) {
-        await _db
-            .into(_db.staff)
-            .insert(StaffData.fromJson(row).toCompanion(false));
-      }
-      // Old client pairings are invalid after restore (§7): only the HUB
-      // row survives with a secret; every other device must re-pair.
+      // Old client pairings are invalid after restore: every device except
+      // this Hub must re-pair.
       for (final row in rows('devices')) {
         final device = Device.fromJson(row);
-        await _db.into(_db.devices).insert(
-              (device.role == 'HUB'
-                      ? device
-                      : device.copyWith(isRevoked: true))
-                  .toCompanion(false),
-            );
+        await _db.into(_db.devices).insert((device.role == 'HUB'
+                ? device
+                : device.copyWith(isRevoked: true))
+            .toCompanion(false));
       }
       final state = (dump['app_state'] as Map?)?.cast<String, String>() ??
           const <String, String>{};
+      const deviceLocal = {
+        StateKeys.loginFailures,
+        StateKeys.loginLockLevel,
+        StateKeys.loginLockedUntil,
+        StateKeys.pendingRegistration,
+        StateKeys.pendingPinReset,
+      };
       for (final entry in state.entries) {
+        if (deviceLocal.contains(entry.key)) continue;
         await _db.appStateDao.set(entry.key, entry.value);
       }
-      // Restore always lands on the Hub role (§7).
+      // Restore always lands on the Hub role.
       await _db.appStateDao.set(StateKeys.role, 'HUB');
+      await _db.appStateDao.set(StateKeys.onboardingDone, '1');
     });
   }
 }

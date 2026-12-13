@@ -1,0 +1,423 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StockMesh — Brand Board</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#006B2C',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#00873A',
+        'on-primary-container': '#FFFFFF',
+        'primary-tint': '#E9F4E5',
+        'accent': '#62DF7D',
+        'on-accent': '#002109',
+        'secondary': '#0051D5',
+        'on-secondary': '#FFFFFF',
+        'tertiary': '#712AE2',
+        'on-tertiary': '#FFFFFF',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'offline': '#64748B',
+        'on-offline': '#FFFFFF',
+        'offline-container': '#E2E8F0',
+        'on-offline-container': '#0F172A',
+        'surface': '#F8F9FF',
+        'on-surface': '#0B1C30',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#0B1C30',
+        'surface-container-low': '#EFF4FF',
+        'surface-container': '#E5EEFF',
+        'on-surface-variant': '#3E4A3D',
+        'outline': '#BDCABA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <div class="max-w-[1280px] mx-auto px-gutter-xl py-gutter-xl flex flex-col gap-section">
+
+    <!-- Brand Hero Header -->
+    <header class="bg-surface-card rounded-lg border border-outline/30 shadow-sm p-gutter-xl flex flex-col md:flex-row md:items-center justify-between gap-gutter-lg">
+      <div class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-12 h-12 rounded-md bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-rounded text-headline-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">hub</span>
+          </div>
+          <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface tracking-tight">StockMesh</h1>
+        </div>
+        <p data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface-variant text-pretty">
+          Your shop, in sync — even offline.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-gutter-sm">
+        <span class="px-gutter-md py-gutter-xs rounded-full bg-primary-tint text-primary font-label text-label-md uppercase" data-design-text-token="label-md">Nigeria Retail POS</span>
+        <span class="px-gutter-md py-gutter-xs rounded-full bg-surface-container-low text-on-surface font-label text-label-md uppercase tabular-nums" data-design-text-token="label-md">₦12,500.00</span>
+      </div>
+    </header>
+
+    <!-- Colour Palette -->
+    <section class="flex flex-col gap-gutter-md">
+      <div class="flex flex-col gap-gutter-xs">
+        <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Colour Palette</h2>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+          Flat-but-layered surfaces with high-contrast Naira and status semantics for bright shop environments.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-gutter-md">
+        <!-- Primary -->
+        <div class="bg-surface-card rounded-lg border border-outline/30 shadow-sm overflow-hidden flex flex-col">
+          <div class="h-20 bg-primary flex items-end p-gutter-sm">
+            <span class="font-label text-label-sm text-on-primary uppercase">On-Primary #FFFFFF</span>
+          </div>
+          <div class="p-gutter-sm flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Primary</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">#006B2C</span>
+          </div>
+        </div>
+
+        <!-- Primary Container -->
+        <div class="bg-surface-card rounded-lg border border-outline/30 shadow-sm overflow-hidden flex flex-col">
+          <div class="h-20 bg-primary-container flex items-end p-gutter-sm">
+            <span class="font-label text-label-sm text-on-primary-container uppercase">Container</span>
+          </div>
+          <div class="p-gutter-sm flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Primary Container</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">#00873A</span>
+          </div>
+        </div>
+
+        <!-- Accent Green -->
+        <div class="bg-surface-card rounded-lg border border-outline/30 shadow-sm overflow-hidden flex flex-col">
+          <div class="h-20 bg-accent flex items-end p-gutter-sm">
+            <span class="font-label text-label-sm text-on-accent uppercase">Accent</span>
+          </div>
+          <div class="p-gutter-sm flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Accent Green</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">#62DF7D</span>
+          </div>
+        </div>
+
+        <!-- Secondary Blue -->
+        <div class="bg-surface-card rounded-lg border border-outline/30 shadow-sm overflow-hidden flex flex-col">
+          <div class="h-20 bg-secondary flex items-end p-gutter-sm">
+            <span class="font-label text-label-sm text-on-secondary uppercase">Links / Info</span>
+          </div>
+          <div class="p-gutter-sm flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Secondary Blue</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">#0051D5</span>
+          </div>
+        </div>
+
+        <!-- Tertiary Purple -->
+        <div class="bg-surface-card rounded-lg border border-outline/30 shadow-sm overflow-hidden flex flex-col">
+          <div class="h-20 bg-tertiary flex items-end p-gutter-sm">
+            <span class="font-label text-label-sm text-on-tertiary uppercase">Charts Only</span>
+          </div>
+          <div class="p-gutter-sm flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Tertiary Purple</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">#712AE2</span>
+          </div>
+        </div>
+
+        <!-- Warning Amber -->
+        <div class="bg-surface-card rounded-lg border border-outline/30 shadow-sm overflow-hidden flex flex-col">
+          <div class="h-20 bg-warning-container flex items-end justify-between p-gutter-sm">
+            <span class="font-label text-label-sm text-on-warning-container uppercase">Low Stock</span>
+            <span class="w-4 h-4 rounded-full bg-warning"></span>
+          </div>
+          <div class="p-gutter-sm flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Warning</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">#B45309 / #FEF3C7</span>
+          </div>
+        </div>
+
+        <!-- Error Red -->
+        <div class="bg-surface-card rounded-lg border border-outline/30 shadow-sm overflow-hidden flex flex-col">
+          <div class="h-20 bg-error-container flex items-end justify-between p-gutter-sm">
+            <span class="font-label text-label-sm text-on-error-container uppercase">Error</span>
+            <span class="w-4 h-4 rounded-full bg-error"></span>
+          </div>
+          <div class="p-gutter-sm flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Error</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">#BA1A1A / #FFDAD6</span>
+          </div>
+        </div>
+
+        <!-- Offline Slate -->
+        <div class="bg-surface-card rounded-lg border border-outline/30 shadow-sm overflow-hidden flex flex-col">
+          <div class="h-20 bg-offline-container flex items-end justify-between p-gutter-sm">
+            <span class="font-label text-label-sm text-on-offline-container uppercase">Offline</span>
+            <span class="w-4 h-4 rounded-full bg-offline"></span>
+          </div>
+          <div class="p-gutter-sm flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Offline Slate</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">#64748B / #E2E8F0</span>
+          </div>
+        </div>
+
+        <!-- Surfaces -->
+        <div class="bg-surface-card rounded-lg border border-outline/30 shadow-sm overflow-hidden flex flex-col">
+          <div class="h-20 bg-surface-container flex items-end justify-between p-gutter-sm border-b border-outline/30">
+            <span class="font-label text-label-sm text-on-surface uppercase">Containers</span>
+          </div>
+          <div class="p-gutter-sm flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Surfaces</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">#F8F9FF · #EFF4FF · #E5EEFF</span>
+          </div>
+        </div>
+
+        <!-- Text & Border -->
+        <div class="bg-surface-card rounded-lg border border-outline/30 shadow-sm overflow-hidden flex flex-col">
+          <div class="h-20 bg-on-surface flex items-end justify-between p-gutter-sm">
+            <span class="font-label text-label-sm text-on-primary uppercase">Text #0B1C30</span>
+          </div>
+          <div class="p-gutter-sm flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Text &amp; Border</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">#3E4A3D · #BDCABA</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Type Scale & Sync Pills -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-lg items-stretch">
+      <!-- Type Scale -->
+      <section class="lg:col-span-2 bg-surface-card rounded-lg border border-outline/30 shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Typography — Inter</h2>
+        <div class="flex flex-col gap-gutter-md divide-y divide-outline/30">
+          <div class="pt-gutter-xs flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md uppercase text-on-surface-variant">Display · 48/56 Bold · Tabular Figures</span>
+            <p data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-on-surface tabular-nums">₦1,245,000.00</p>
+          </div>
+          <div class="pt-gutter-md flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md uppercase text-on-surface-variant">Headline · 24/32 Semibold</span>
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Inventory and sales for your shop</p>
+          </div>
+          <div class="pt-gutter-md flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md uppercase text-on-surface-variant">Title · 18/24 Semibold</span>
+            <p data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Mama Ngozi Stores · Main shop</p>
+          </div>
+          <div class="pt-gutter-md flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md uppercase text-on-surface-variant">Body · 16/24 Regular</span>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface">Works offline. Syncs between your phones over Wi-Fi without mobile data.</p>
+          </div>
+          <div class="pt-gutter-md flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md uppercase text-on-surface-variant">Label · 12/16 Medium Uppercase</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md uppercase text-on-surface-variant">RECEIPT #S-000231 · SERVED BY CHIDI OKAFOR · 10:42</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sync Pills & Icons -->
+      <section class="bg-surface-card rounded-lg border border-outline/30 shadow-sm p-gutter-lg flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-sm">
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Sync Status Pills</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Top app bar indicators on signed-in screens.</p>
+          <div class="flex flex-col items-start gap-gutter-sm mt-gutter-xs">
+            <!-- COMPONENT: badge-sync-live -->
+            <span data-component-id="badge-sync-live" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-primary-tint text-primary font-label text-label-md uppercase">
+              <span class="w-2 h-2 rounded-full bg-primary" aria-hidden="true"></span>
+              <span data-design-text-token="label-md">LIVE</span>
+            </span>
+            <!-- COMPONENT: badge-sync-syncing -->
+            <span data-component-id="badge-sync-syncing" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-md uppercase">
+              <span class="material-symbols-rounded text-body-md" aria-hidden="true">sync</span>
+              <span data-design-text-token="label-md">SYNCING</span>
+            </span>
+            <!-- COMPONENT: badge-sync-offline -->
+            <span data-component-id="badge-sync-offline" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-offline-container text-on-offline-container font-label text-label-md uppercase tabular-nums">
+              <span class="material-symbols-rounded text-body-md" aria-hidden="true">cloud_off</span>
+              <span data-design-text-token="label-md">OFFLINE · 3 UNSYNCED</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-outline/30">
+          <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Material Symbols Rounded</h3>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Outlined when inactive, filled when active.</p>
+          <div class="grid grid-cols-4 gap-gutter-sm mt-gutter-xs">
+            <div class="flex flex-col items-center gap-gutter-xs p-gutter-sm rounded bg-primary-tint text-primary">
+              <span class="material-symbols-rounded text-headline-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">point_of_sale</span>
+              <span class="font-label text-label-sm">Active</span>
+            </div>
+            <div class="flex flex-col items-center gap-gutter-xs p-gutter-sm rounded bg-surface-container-low text-on-surface-variant">
+              <span class="material-symbols-rounded text-headline-lg" aria-hidden="true">inventory_2</span>
+              <span class="font-label text-label-sm">Stock</span>
+            </div>
+            <div class="flex flex-col items-center gap-gutter-xs p-gutter-sm rounded bg-surface-container-low text-on-surface-variant">
+              <span class="material-symbols-rounded text-headline-lg" aria-hidden="true">qr_code_scanner</span>
+              <span class="font-label text-label-sm">Scan</span>
+            </div>
+            <div class="flex flex-col items-center gap-gutter-xs p-gutter-sm rounded bg-surface-container-low text-on-surface-variant">
+              <span class="material-symbols-rounded text-headline-lg" aria-hidden="true">bar_chart</span>
+              <span class="font-label text-label-sm">Reports</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Buttons, Inputs & Product Card -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-lg items-start">
+      <!-- Buttons -->
+      <section class="bg-surface-card rounded-lg border border-outline/30 shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Button Styles</h2>
+        <div class="flex flex-col gap-gutter-md">
+          <!-- COMPONENT: button-primary -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full min-h-[56px] px-gutter-lg rounded bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm transition-colors duration-state-change ease-state-change hover:bg-primary-container">
+            <span data-design-text-token="label-lg">Complete sale ₦7,850.00</span>
+          </button>
+
+          <!-- COMPONENT: button-secondary -->
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full min-h-[48px] px-gutter-lg rounded bg-surface-card border border-outline text-primary font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm transition-colors duration-state-change ease-state-change hover:bg-primary-tint">
+            <span data-design-text-token="label-lg">Share receipt</span>
+          </button>
+
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <!-- COMPONENT: button-tertiary -->
+            <button data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" class="min-h-[48px] px-gutter-md rounded text-secondary font-label text-label-lg inline-flex items-center justify-center transition-colors duration-state-change ease-state-change hover:bg-surface-container-low">
+              <span data-design-text-token="label-lg">Forgot PIN?</span>
+            </button>
+
+            <!-- COMPONENT: button-destructive -->
+            <button data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="min-h-[48px] px-gutter-lg rounded bg-error text-on-error font-label text-label-lg inline-flex items-center justify-center transition-colors duration-state-change ease-state-change hover:opacity-90">
+              <span data-design-text-token="label-lg">Reverse sale</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Input States -->
+      <section class="bg-surface-card rounded-lg border border-outline/30 shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Input States</h2>
+        <div class="flex flex-col gap-gutter-md">
+          <!-- Default -->
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md uppercase text-on-surface-variant">Default</span>
+            <input type="text" placeholder="Your selling point, e.g. Main shop" class="min-h-[48px] px-gutter-md rounded bg-surface-card border border-outline text-on-surface font-body text-body-md placeholder:text-on-surface-variant/60">
+          </label>
+          <!-- Focused -->
+          <label data-component-id="input-field-focused" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md uppercase text-primary">Focused</span>
+            <input type="text" value="Mama Ngozi Stores" class="min-h-[48px] px-gutter-md rounded bg-surface-card border-2 border-primary text-on-surface font-body text-body-md ring-2 ring-primary/15">
+          </label>
+          <!-- Error -->
+          <label data-component-id="input-field-error" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md uppercase text-error">Error</span>
+            <input type="password" value="1235" aria-invalid="true" class="min-h-[48px] px-gutter-md rounded bg-error-container/30 border-2 border-error text-on-surface font-body text-body-md">
+            <span class="font-body text-body-md text-error">PINs don&#39;t match</span>
+          </label>
+          <!-- Disabled -->
+          <label data-component-id="input-field-disabled" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md uppercase text-on-surface-variant">Disabled</span>
+            <input type="text" value="192.168.0.104:47800" disabled class="min-h-[48px] px-gutter-md rounded bg-offline-container/50 border border-outline/60 text-on-offline-container/60 cursor-not-allowed font-body text-body-md tabular-nums">
+          </label>
+        </div>
+      </section>
+
+      <!-- Product Card & Low-Stock Badge -->
+      <section class="bg-surface-card rounded-lg border border-outline/30 shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Product Card</h2>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Example Sell tile with low-stock warning badge.</p>
+        <div class="bg-surface p-gutter-md rounded-md">
+          <!-- COMPONENT: card-action -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-card text-on-surface-card rounded-lg border border-outline/30 shadow-sm p-gutter-md flex flex-col justify-between gap-gutter-md">
+            <header class="flex flex-col gap-gutter-xs">
+              <span data-component-id="badge-stock-low" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex self-start items-center px-gutter-sm py-gutter-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm tabular-nums">
+                <span data-design-text-token="label-sm">3 left</span>
+              </span>
+              <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface mt-gutter-xs">Peak Milk Tin 400g</h3>
+            </header>
+            <footer class="flex items-center justify-between gap-gutter-sm">
+              <p data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface tabular-nums">₦1,450.00</p>
+              <button type="button" aria-label="Add Peak Milk Tin 400g to cart" class="min-w-[48px] min-h-[48px] rounded bg-primary text-on-primary inline-flex items-center justify-center transition-colors duration-state-change ease-state-change hover:bg-primary-container">
+                <span class="material-symbols-rounded" aria-hidden="true">add</span>
+              </button>
+            </footer>
+          </article>
+        </div>
+      </section>
+    </div>
+
+  </div>
+
+
+
+</body></html>

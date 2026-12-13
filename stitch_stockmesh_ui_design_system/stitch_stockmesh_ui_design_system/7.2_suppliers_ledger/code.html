@@ -1,0 +1,227 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Suppliers &amp; Ledger — StockMesh</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#006B2C',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#00873A',
+        'on-primary-container': '#FFFFFF',
+        'primary-tint': '#E9F4E5',
+        'accent': '#62DF7D',
+        'on-accent': '#002109',
+        'secondary': '#0051D5',
+        'on-secondary': '#FFFFFF',
+        'tertiary': '#712AE2',
+        'on-tertiary': '#FFFFFF',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'offline': '#64748B',
+        'on-offline': '#FFFFFF',
+        'offline-container': '#E2E8F0',
+        'on-offline-container': '#0F172A',
+        'surface': '#F8F9FF',
+        'on-surface': '#0B1C30',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#0B1C30',
+        'surface-container-low': '#EFF4FF',
+        'surface-container': '#E5EEFF',
+        'on-surface-variant': '#3E4A3D',
+        'outline': '#BDCABA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[884px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <div class="min-h-[884px] max-w-[412px] mx-auto bg-surface flex flex-col pb-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-20 bg-surface border-b border-outline/30 px-page-margin py-gutter-sm flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-xs">
+        <button type="button" aria-label="Back" class="min-w-[48px] min-h-[48px] rounded text-on-surface inline-flex items-center justify-center hover:bg-surface-container-low">
+          <span class="material-symbols-rounded text-headline-lg" aria-hidden="true">arrow_back</span>
+        </button>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Suppliers</h1>
+      </div>
+      <button type="button" class="min-h-[48px] px-gutter-sm rounded text-secondary font-label text-label-md inline-flex items-center gap-gutter-xs hover:bg-surface-container-low">
+        <span class="material-symbols-rounded text-title-lg" aria-hidden="true">add</span>
+        <span>New supplier</span>
+      </button>
+    </header>
+
+    <main class="px-page-margin pt-gutter-md flex flex-col gap-gutter-lg">
+
+      <!-- Search -->
+      <label class="relative flex items-center">
+        <span class="material-symbols-rounded text-on-surface-variant absolute left-gutter-md pointer-events-none" aria-hidden="true">search</span>
+        <input type="search" placeholder="Search supplier name or phone" class="w-full min-h-[48px] pl-[44px] pr-gutter-md rounded bg-surface-card border border-outline text-on-surface font-body text-body-lg placeholder:text-on-surface-variant/60">
+      </label>
+
+      <!-- Summary Card -->
+      <section class="bg-surface-card rounded-lg border border-outline/30 shadow-sm p-gutter-md flex items-center justify-between gap-gutter-sm">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md uppercase text-on-surface-variant">You owe suppliers</span>
+          <span class="font-headline text-headline-lg text-warning tabular-nums">₦96,000.00</span>
+        </div>
+        <span class="w-11 h-11 rounded-full bg-warning-container text-on-warning-container inline-flex items-center justify-center shrink-0">
+          <span class="material-symbols-rounded" aria-hidden="true">local_shipping</span>
+        </span>
+      </section>
+
+      <!-- Suppliers List -->
+      <section class="bg-surface-card rounded-lg border border-outline/30 shadow-sm divide-y divide-outline/30">
+        <a href="#supplier-dangote" class="p-gutter-md flex items-center justify-between gap-gutter-sm hover:bg-surface-container-low">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <span class="w-10 h-10 rounded-full bg-warning-container text-on-warning-container font-label text-label-md inline-flex items-center justify-center shrink-0">DD</span>
+            <div class="flex flex-col min-w-0">
+              <span class="font-title text-body-lg font-semibold text-on-surface">Dangote Distributors</span>
+              <span class="font-body text-body-md text-on-surface-variant tabular-nums">0802 777 8899</span>
+            </div>
+          </div>
+          <span class="font-label text-label-md text-warning tabular-nums shrink-0">₦45,000.00</span>
+        </a>
+
+        <a href="#supplier-nb" class="p-gutter-md flex items-center justify-between gap-gutter-sm hover:bg-surface-container-low">
+          <div class="flex items-center gap-gutter-sm min-w-0">
+            <span class="w-10 h-10 rounded-full bg-warning-container text-on-warning-container font-label text-label-md inline-flex items-center justify-center shrink-0">NB</span>
+            <div class="flex flex-col min-w-0">
+              <span class="font-title text-body-lg font-semibold text-on-surface">Nigerian Breweries Depot</span>
+              <span class="font-body text-body-md text-on-surface-variant tabular-nums">0805 222 3344</span>
+            </div>
+          </div>
+          <span class="font-label text-label-md text-warning tabular-nums shrink-0">₦51,000.00</span>
+        </a>
+      </section>
+
+      <!-- Supplier Ledger Detail -->
+      <section class="pt-gutter-md border-t border-outline/40 flex flex-col gap-gutter-md">
+        <div class="bg-surface-card rounded-lg border border-outline/30 shadow-sm p-gutter-md flex flex-col gap-gutter-md">
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <div>
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Dangote Distributors</h2>
+              <p class="font-body text-body-md text-on-surface-variant tabular-nums">+234 802 777 8899</p>
+            </div>
+            <button type="button" aria-label="Call Dangote Distributors" class="w-11 h-11 rounded-full bg-surface-container-low text-secondary inline-flex items-center justify-center">
+              <span class="material-symbols-rounded" aria-hidden="true">call</span>
+            </button>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-outline/30">
+            <span class="font-label text-label-md uppercase text-on-surface-variant">Balance owed</span>
+            <span class="font-display text-display-lg-mobile text-warning tabular-nums">₦45,000.00</span>
+          </div>
+
+          <button type="button" class="w-full min-h-[56px] px-gutter-lg rounded bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center hover:bg-primary-container">
+            Record payment to supplier
+          </button>
+        </div>
+
+        <!-- Ledger History -->
+        <div class="bg-surface-card rounded-lg border border-outline/30 shadow-sm divide-y divide-outline/30">
+          <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span class="font-body text-body-md font-semibold text-on-surface">Purchase on credit · #P-000084</span>
+              <span class="font-label text-label-sm text-on-surface-variant">13 Dec · 08:30</span>
+            </div>
+            <div class="flex flex-col items-end">
+              <span class="font-body text-body-md font-semibold text-warning tabular-nums">+₦45,000.00</span>
+              <span class="font-label text-label-sm text-on-surface-variant tabular-nums">Bal: ₦45,000.00</span>
+            </div>
+          </div>
+
+          <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span class="font-body text-body-md font-semibold text-on-surface">Payment sent (Transfer)</span>
+              <span class="font-label text-label-sm text-on-surface-variant">05 Dec · 14:10</span>
+            </div>
+            <div class="flex flex-col items-end">
+              <span class="font-body text-body-md font-semibold text-primary tabular-nums">−₦30,000.00</span>
+              <span class="font-label text-label-sm text-on-surface-variant tabular-nums">Bal: ₦0.00</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+
+
+</body></html>

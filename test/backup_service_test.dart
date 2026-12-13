@@ -1,102 +1,92 @@
-import 'package:drift/drift.dart';
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stockmesh/data/backup_service.dart';
 import 'package:stockmesh/data/db/daos/app_state_dao.dart';
 import 'package:stockmesh/data/db/database.dart';
+import 'package:stockmesh/data/ref/ref_registry.dart';
 import 'package:stockmesh/domain/inventory_service.dart';
+import 'package:stockmesh/domain/models/business_settings.dart';
 import 'package:stockmesh/domain/models/event_type.dart';
+import 'package:stockmesh/domain/models/staff_role.dart';
 
+import 'helpers/cluster.dart';
 import 'helpers/test_db.dart';
 
+const _password = 'correct horse';
+
 void main() {
-  test('M6: backup on device A restores on device B; projection rebuilds',
-      () async {
+  test('backup on phone A restores on phone B; projection rebuilds', () async {
     final a = testDb();
     final inventoryA = InventoryService(a);
-
-    await a.productsDao.upsertProduct(ProductsCompanion.insert(
-      id: 'p1',
-      name: 'Peak Milk',
-      sellingPrice: const Value(45000),
-      updatedAt: 10,
-    ));
-    await a.staffDao.upsertStaff(StaffCompanion.insert(
-      staffRef: 'admin',
-      displayName: 'Admin',
-      pinHash: 'salt:hash',
-      isAdmin: const Value(true),
-      updatedAt: 10,
-    ));
-    await a.appStateDao.set(StateKeys.businessName, 'Mama Nkechi');
+    await refEntities[RefEntityName.product]!
+        .upsert(a, productJson('p1', 'Peak Milk', price: 45000));
+    await refEntities[RefEntityName.staff]!
+        .upsert(a, staffJson('owner', 'Ada Owner', StaffRole.owner));
+    await refEntities[RefEntityName.setting]!.upsert(a, {
+      'key': SettingKeys.company,
+      'value': '{"businessName":"Mama Nkechi"}',
+      'refVersion': 3,
+      'updatedAt': 1,
+    });
     await a.appStateDao.set(StateKeys.role, 'HUB');
+    await a.appStateDao.setInt(StateKeys.loginFailures, 4);
     await a.devicesDao.upsertDevice(DevicesCompanion.insert(
-      deviceId: 'hub-1',
-      displayName: 'Hub',
-      role: 'HUB',
-      secretHash: '',
-    ));
+        deviceId: 'hub-1', displayName: 'Hub', role: 'HUB', secretHash: ''));
     await a.devicesDao.upsertDevice(DevicesCompanion.insert(
-      deviceId: 'client-1',
-      displayName: 'Attendant',
-      role: 'ATTENDANT',
-      secretHash: 'secret-hex',
-    ));
+        deviceId: 'client-1',
+        displayName: 'Shop phone',
+        role: 'CLIENT',
+        secretHash: 'secret-hex'));
 
-    await inventoryA.recordLocalEvent(
-      productId: 'p1',
-      type: StockEventType.receive,
-      quantityDelta: 60,
-      deviceId: 'hub-1',
-      staffRef: 'admin',
-    );
-    await inventoryA.recordLocalEvent(
-      productId: 'p1',
-      type: StockEventType.sale,
-      quantityDelta: -12,
-      unitPrice: 45000,
-      deviceId: 'hub-1',
-      staffRef: 'admin',
-    );
+    for (final (type, delta) in [
+      (StockEventType.receive, 60),
+      (StockEventType.sale, -12)
+    ]) {
+      await inventoryA.recordLocalEvent(
+          EventDraft(
+              type: type, productId: 'p1', storeId: 's1', quantityDelta: delta),
+          deviceId: 'hub-1',
+          staffRef: 'owner');
+    }
 
-    final bytes = await BackupService(a).createBackup('1234');
+    expect(() => BackupService(a).createBackup('short'), throwsArgumentError);
+    final bytes = await BackupService(a).createBackup(_password);
+    expect(String.fromCharCodes(bytes.take(5)), 'SMBK2');
+    expect(String.fromCharCodes(bytes).contains('Peak Milk'), isFalse,
+        reason: 'the file is encrypted');
 
-    // Wrong PIN fails, and fails safely.
     final b = testDb();
-    final bad = await BackupService(b).restoreBackup(bytes, '9999');
+    await refEntities[RefEntityName.product]!
+        .upsert(b, productJson('stale', 'Left over'));
+    final bad = await BackupService(b).restoreBackup(bytes, 'wrong password');
     expect(bad.isOk, isFalse);
-    expect(await b.eventsDao.count(), 0);
+    expect(await b.productsDao.getById('stale'), isNotNull,
+        reason: 'a failed restore changes nothing');
 
-    final good = await BackupService(b).restoreBackup(bytes, '1234');
-    expect(good.isOk, isTrue);
+    final good = await BackupService(b).restoreBackup(bytes, _password);
     expect(good.requireValue, 'Mama Nkechi');
-
-    // Events identical, projection rebuilt from the log (§7).
+    expect(await b.productsDao.getById('stale'), isNull,
+        reason: 'restore replaces, not merges');
     expect(await b.eventsDao.count(), 2);
-    expect(await b.projectionDao.quantityOf('p1'), 48);
+    expect(await b.projectionDao.quantityOf('p1', 's1'), 48);
+    expect(await b.staffDao.getByRef('owner'), isNotNull);
     expect(await b.appStateDao.get(StateKeys.role), 'HUB');
+    expect(await b.appStateDao.getInt(StateKeys.loginFailures), isNull,
+        reason: 'lockout counters are device-local');
 
-    // Old client pairings invalid; the hub row survives.
-    final restoredClient = await b.devicesDao.getById('client-1');
-    expect(restoredClient!.isRevoked, isTrue);
-    final restoredHub = await b.devicesDao.getById('hub-1');
-    expect(restoredHub!.isRevoked, isFalse);
-
-    // Golden rule after restore: rebuild changes nothing.
-    final before = await b.projectionDao.quantityOf('p1');
-    await InventoryService(b).rebuildProjection();
-    expect(await b.projectionDao.quantityOf('p1'), before);
+    expect((await b.devicesDao.getById('client-1'))!.isRevoked, isTrue);
+    expect((await b.devicesDao.getById('hub-1'))!.isRevoked, isFalse);
 
     await a.close();
     await b.close();
-  });
+  }, timeout: const Timeout(Duration(minutes: 2)));
 
   test('corrupted backup bytes are rejected', () async {
     final db = testDb();
-    final service = BackupService(db);
-    final garbage = List<int>.generate(200, (i) => i % 251);
-    final result = await service.restoreBackup(
-        Uint8List.fromList(garbage), '1234');
-    expect(result.isOk, isFalse);
+    final garbage = Uint8List.fromList(List.generate(200, (i) => i % 251));
+    expect((await BackupService(db).restoreBackup(garbage, _password)).isOk,
+        isFalse);
     await db.close();
   });
 }

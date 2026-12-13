@@ -3,80 +3,133 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../data/providers.dart';
+import 'admin/stores_screen.dart';
+import 'admin/users_screen.dart';
+import 'auth/login_screen.dart';
+import 'auth/pin_reset_screen.dart';
 import 'devices/devices_screen.dart';
 import 'devices/pairing_screen.dart';
-import 'onboarding/hub_setup_screen.dart';
+import 'ledger/ledger_screens.dart';
 import 'onboarding/join_business_screen.dart';
-import 'onboarding/role_choice_screen.dart';
+import 'onboarding/register_otp_screen.dart';
+import 'onboarding/register_screen.dart';
+import 'onboarding/restore_screen.dart';
 import 'onboarding/splash_screen.dart';
+import 'onboarding/welcome_screen.dart';
 import 'products/product_details_screen.dart';
 import 'products/product_form_screen.dart';
 import 'products/products_screen.dart';
-import 'receive/receive_screen.dart';
 import 'reports/reports_screen.dart';
+import 'sell/checkout_screen.dart';
+import 'sell/receipt_screen.dart';
+import 'sell/sales_history_screen.dart';
 import 'sell/sell_screen.dart';
 import 'settings/backup_screen.dart';
+import 'settings/categories_screen.dart';
+import 'settings/company_info_screen.dart';
 import 'settings/connection_screen.dart';
 import 'settings/more_screen.dart';
-import 'settings/staff_screen.dart';
+import 'settings/my_account_screen.dart';
+import 'settings/parties_screen.dart';
+import 'settings/payment_types_screen.dart';
+import 'settings/preferences_screen.dart';
+import 'settings/taxes_screen.dart';
 import 'shell/app_shell.dart';
-import 'stock_count/stock_count_screen.dart';
-import 'stock_count/stock_screen.dart';
+import 'stock/adjust_screen.dart';
+import 'stock/purchase_screen.dart';
+import 'stock/stock_count_screen.dart';
+import 'stock/stock_screen.dart';
+import 'stock/transfer_screen.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 
-/// Route table. Onboarding gates everything: until onboarding completes,
-/// every navigation lands on the role-choice flow (invariant §1.6 — role is
-/// chosen once in the first-run wizard).
+/// Re-runs the router's redirect whenever device setup or the session
+/// changes, without rebuilding the router (which would reset navigation).
+class _RouterRefresh extends ChangeNotifier {
+  _RouterRefresh(Ref ref) {
+    ref.listen(bootstrapProvider, (_, __) => notifyListeners());
+    ref.listen(sessionProvider, (_, __) => notifyListeners());
+  }
+}
+
+/// Gates, in order: device not set up → onboarding; nobody signed in →
+/// login; otherwise the app.
 final routerProvider = Provider<GoRouter>((ref) {
-  final bootstrap = ref.watch(bootstrapProvider);
+  final refresh = _RouterRefresh(ref);
+  ref.onDispose(refresh.dispose);
 
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
     initialLocation: '/splash',
+    refreshListenable: refresh,
     redirect: (context, state) {
       final loc = state.matchedLocation;
-      if (bootstrap.isLoading) {
+      final bootstrap = ref.read(bootstrapProvider);
+      if (bootstrap.isLoading && !bootstrap.hasValue) {
         return loc == '/splash' ? null : '/splash';
       }
-      final done = bootstrap.valueOrNull?.onboardingDone ?? false;
-      // Splash always hands off once loading finishes — it must never be
-      // treated as "already in onboarding" or the app parks here forever.
-      if (loc == '/splash') return done ? '/sell' : '/onboarding';
+      final setUp = bootstrap.valueOrNull?.onboardingDone ?? false;
+      final signedIn = ref.read(sessionProvider) != null;
       final inOnboarding = loc.startsWith('/onboarding');
-      if (!done && !inOnboarding) return '/onboarding';
-      if (done && inOnboarding) return '/sell';
+      final inLogin = loc.startsWith('/login');
+
+      if (!setUp) return inOnboarding ? null : '/onboarding';
+      if (!signedIn) return inLogin ? null : '/login';
+      if (inOnboarding || inLogin || loc == '/splash') return '/sell';
       return null;
     },
     routes: [
       GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
-      GoRoute(path: '/onboarding', builder: (_, _) => const RoleChoiceScreen()),
       GoRoute(
-          path: '/onboarding/hub-setup',
-          builder: (_, _) => const HubSetupScreen()),
+        path: '/onboarding',
+        builder: (_, _) => const WelcomeScreen(),
+        routes: [
+          GoRoute(
+            path: 'register',
+            builder: (_, _) => const RegisterScreen(),
+            routes: [
+              GoRoute(path: 'otp', builder: (_, _) => const RegisterOtpScreen()),
+            ],
+          ),
+          GoRoute(path: 'join', builder: (_, _) => const JoinBusinessScreen()),
+          GoRoute(path: 'restore', builder: (_, _) => const RestoreScreen()),
+        ],
+      ),
       GoRoute(
-          path: '/onboarding/join',
-          builder: (_, _) => const JoinBusinessScreen()),
+        path: '/login',
+        builder: (_, _) => const LoginScreen(),
+        routes: [
+          GoRoute(path: 'reset-pin', builder: (_, _) => const PinResetScreen()),
+        ],
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             AppShell(navigationShell: navigationShell),
         branches: [
           StatefulShellBranch(routes: [
-            GoRoute(path: '/sell', builder: (_, _) => const SellScreen()),
+            GoRoute(
+              path: '/sell',
+              builder: (_, _) => const SellScreen(),
+              routes: [
+                _full('checkout', (_) => const CheckoutScreen()),
+                _full('history', (_) => const SalesHistoryScreen(purchases: false)),
+                _full('receipt/:id',
+                    (s) => ReceiptScreen(receiptId: s.pathParameters['id']!)),
+              ],
+            ),
           ]),
           StatefulShellBranch(routes: [
             GoRoute(
               path: '/stock',
               builder: (_, _) => const StockScreen(),
               routes: [
-                GoRoute(
-                    path: 'receive',
-                    parentNavigatorKey: _rootNavigatorKey,
-                    builder: (_, _) => const ReceiveScreen()),
-                GoRoute(
-                    path: 'count',
-                    parentNavigatorKey: _rootNavigatorKey,
-                    builder: (_, _) => const StockCountScreen()),
+                _full('purchase', (_) => const PurchaseScreen()),
+                _full('purchases', (_) => const SalesHistoryScreen(purchases: true)),
+                _full('transfer', (_) => const TransferScreen()),
+                _full('adjust', (_) => const AdjustScreen()),
+                _full('count', (_) => const StockCountScreen()),
+                _full('receipt/:id',
+                    (s) => ReceiptScreen(receiptId: s.pathParameters['id']!)),
               ],
             ),
           ]),
@@ -85,20 +138,14 @@ final routerProvider = Provider<GoRouter>((ref) {
               path: '/products',
               builder: (_, _) => const ProductsScreen(),
               routes: [
-                GoRoute(
-                    path: 'add',
-                    parentNavigatorKey: _rootNavigatorKey,
-                    builder: (_, _) => const ProductFormScreen()),
+                _full('add', (_) => const ProductFormScreen()),
                 GoRoute(
                   path: ':id',
-                  builder: (_, state) => ProductDetailsScreen(
-                      productId: state.pathParameters['id']!),
+                  builder: (_, s) =>
+                      ProductDetailsScreen(productId: s.pathParameters['id']!),
                   routes: [
-                    GoRoute(
-                        path: 'edit',
-                        parentNavigatorKey: _rootNavigatorKey,
-                        builder: (_, state) => ProductFormScreen(
-                            productId: state.pathParameters['id'])),
+                    _full('edit',
+                        (s) => ProductFormScreen(productId: s.pathParameters['id'])),
                   ],
                 ),
               ],
@@ -112,23 +159,38 @@ final routerProvider = Provider<GoRouter>((ref) {
               path: '/more',
               builder: (_, _) => const MoreScreen(),
               routes: [
+                GoRoute(path: 'company', builder: (_, _) => const CompanyInfoScreen()),
+                GoRoute(path: 'account', builder: (_, _) => const MyAccountScreen()),
+                GoRoute(
+                    path: 'categories', builder: (_, _) => const CategoriesScreen()),
+                GoRoute(
+                    path: 'customers',
+                    builder: (_, _) => const PartiesScreen(kind: PartyKind.customer)),
+                GoRoute(
+                    path: 'suppliers',
+                    builder: (_, _) => const PartiesScreen(kind: PartyKind.supplier)),
+                GoRoute(
+                    path: 'payment-types',
+                    builder: (_, _) => const PaymentTypesScreen()),
+                GoRoute(path: 'taxes', builder: (_, _) => const TaxesScreen()),
+                GoRoute(
+                    path: 'preferences', builder: (_, _) => const PreferencesScreen()),
+                GoRoute(path: 'stores', builder: (_, _) => const StoresScreen()),
+                GoRoute(path: 'users', builder: (_, _) => const UsersScreen()),
+                GoRoute(
+                    path: 'debtors',
+                    builder: (_, _) => const LedgerScreen(customers: true)),
+                GoRoute(
+                    path: 'creditors',
+                    builder: (_, _) => const LedgerScreen(customers: false)),
                 GoRoute(
                   path: 'devices',
                   builder: (_, _) => const DevicesScreen(),
-                  routes: [
-                    GoRoute(
-                        path: 'pair',
-                        parentNavigatorKey: _rootNavigatorKey,
-                        builder: (_, _) => const PairingScreen()),
-                  ],
+                  routes: [_full('pair', (_) => const PairingScreen())],
                 ),
+                GoRoute(path: 'backup', builder: (_, _) => const BackupScreen()),
                 GoRoute(
-                    path: 'staff', builder: (_, _) => const StaffScreen()),
-                GoRoute(
-                    path: 'backup', builder: (_, _) => const BackupScreen()),
-                GoRoute(
-                    path: 'connection',
-                    builder: (_, _) => const ConnectionScreen()),
+                    path: 'connection', builder: (_, _) => const ConnectionScreen()),
               ],
             ),
           ]),
@@ -137,3 +199,10 @@ final routerProvider = Provider<GoRouter>((ref) {
     ],
   );
 });
+
+/// A route that covers the bottom navigation (full-screen task).
+GoRoute _full(String path, Widget Function(GoRouterState s) build) => GoRoute(
+      path: path,
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (_, s) => build(s),
+    );

@@ -1,0 +1,242 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transfer &amp; Adjust Stock — StockMesh</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#006B2C',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#00873A',
+        'on-primary-container': '#FFFFFF',
+        'primary-tint': '#E9F4E5',
+        'accent': '#62DF7D',
+        'on-accent': '#002109',
+        'secondary': '#0051D5',
+        'on-secondary': '#FFFFFF',
+        'tertiary': '#712AE2',
+        'on-tertiary': '#FFFFFF',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'offline': '#64748B',
+        'on-offline': '#FFFFFF',
+        'offline-container': '#E2E8F0',
+        'on-offline-container': '#0F172A',
+        'surface': '#F8F9FF',
+        'on-surface': '#0B1C30',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#0B1C30',
+        'surface-container-low': '#EFF4FF',
+        'surface-container': '#E5EEFF',
+        'on-surface-variant': '#3E4A3D',
+        'outline': '#BDCABA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[884px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <div class="min-h-[884px] max-w-[412px] mx-auto bg-surface flex flex-col pb-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-20 bg-surface border-b border-outline/30 px-page-margin py-gutter-sm flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-xs">
+        <button type="button" aria-label="Back to Stock" class="min-w-[48px] min-h-[48px] rounded text-on-surface inline-flex items-center justify-center hover:bg-surface-container-low">
+          <span class="material-symbols-rounded text-headline-lg" aria-hidden="true">arrow_back</span>
+        </button>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Transfer &amp; Adjust</h1>
+      </div>
+      <span data-component-id="badge-sync-live" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-primary-tint text-primary font-label text-label-md uppercase">
+        <span class="w-2 h-2 rounded-full bg-primary" aria-hidden="true"></span>
+        <span data-design-text-token="label-md">LIVE</span>
+      </span>
+    </header>
+
+    <main class="px-page-margin pt-gutter-md flex flex-col gap-gutter-xl">
+
+      <!-- Section 1: Transfer Stock -->
+      <section class="flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Transfer stock</h2>
+
+        <!-- From / Swap / To -->
+        <div class="flex items-center gap-gutter-xs">
+          <div class="flex-1 bg-surface-card rounded-lg border border-outline/30 p-gutter-sm">
+            <span class="font-label text-label-sm uppercase text-on-surface-variant block">From</span>
+            <span class="font-label text-label-lg text-on-surface">Warehouse</span>
+          </div>
+          <button type="button" aria-label="Swap stores" class="w-11 h-11 rounded-full bg-surface-container-low text-primary inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-rounded" aria-hidden="true">swap_horiz</span>
+          </button>
+          <div class="flex-1 bg-surface-card rounded-lg border border-outline/30 p-gutter-sm">
+            <span class="font-label text-label-sm uppercase text-on-surface-variant block">To</span>
+            <span class="font-label text-label-lg text-on-surface">Main shop</span>
+          </div>
+        </div>
+
+        <!-- Transfer Product Lines -->
+        <div class="bg-surface-card rounded-lg border border-outline/30 shadow-sm divide-y divide-outline/30">
+          <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col min-w-0">
+              <span class="font-title text-body-lg font-semibold text-on-surface">Peak Milk Tin 400g</span>
+              <span class="font-body text-body-md text-on-surface-variant tabular-nums">120 available in Warehouse</span>
+            </div>
+            <div class="flex items-center gap-gutter-xs bg-surface-container-low rounded p-gutter-xs shrink-0">
+              <button type="button" aria-label="Decrease Peak Milk" class="w-8 h-8 rounded bg-surface-card border border-outline/30 inline-flex items-center justify-center">
+                <span class="material-symbols-rounded text-body-lg" aria-hidden="true">remove</span>
+              </button>
+              <span class="w-8 text-center font-label text-label-lg tabular-nums">24</span>
+              <button type="button" aria-label="Increase Peak Milk" class="w-8 h-8 rounded bg-surface-card border border-outline/30 text-primary inline-flex items-center justify-center">
+                <span class="material-symbols-rounded text-body-lg" aria-hidden="true">add</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col min-w-0">
+              <span class="font-title text-body-lg font-semibold text-on-surface">Indomie Chicken 70g</span>
+              <span class="font-body text-body-md text-on-surface-variant tabular-nums">96 available in Warehouse</span>
+            </div>
+            <div class="flex items-center gap-gutter-xs bg-surface-container-low rounded p-gutter-xs shrink-0">
+              <button type="button" aria-label="Decrease Indomie" class="w-8 h-8 rounded bg-surface-card border border-outline/30 inline-flex items-center justify-center">
+                <span class="material-symbols-rounded text-body-lg" aria-hidden="true">remove</span>
+              </button>
+              <span class="w-8 text-center font-label text-label-lg tabular-nums">40</span>
+              <button type="button" aria-label="Increase Indomie" class="w-8 h-8 rounded bg-surface-card border border-outline/30 text-primary inline-flex items-center justify-center">
+                <span class="material-symbols-rounded text-body-lg" aria-hidden="true">add</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <input type="text" placeholder="Transfer note (optional)" class="min-h-[48px] px-gutter-md rounded bg-surface-card border border-outline text-on-surface font-body text-body-md">
+
+        <button type="button" class="w-full min-h-[56px] px-gutter-lg rounded bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center hover:bg-primary-container">
+          Transfer 2 products
+        </button>
+      </section>
+
+      <!-- Section 2: Adjust Stock -->
+      <section class="pt-gutter-lg border-t border-outline/40 flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Adjust stock</h2>
+
+        <!-- Reason Chips -->
+        <div class="flex flex-wrap gap-gutter-xs">
+          <button type="button" class="min-h-[40px] px-gutter-md rounded-full bg-error text-on-error font-label text-label-md">Damaged</button>
+          <button type="button" class="min-h-[40px] px-gutter-md rounded-full bg-surface-card border border-outline/40 text-on-surface-variant font-label text-label-md">Expired</button>
+          <button type="button" class="min-h-[40px] px-gutter-md rounded-full bg-surface-card border border-outline/40 text-on-surface-variant font-label text-label-md">Lost</button>
+          <button type="button" class="min-h-[40px] px-gutter-md rounded-full bg-surface-card border border-outline/40 text-on-surface-variant font-label text-label-md">Found</button>
+          <button type="button" class="min-h-[40px] px-gutter-md rounded-full bg-surface-card border border-outline/40 text-on-surface-variant font-label text-label-md">Correction</button>
+        </div>
+
+        <div class="bg-surface-card rounded-lg border border-outline/30 shadow-sm p-gutter-md flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <span class="font-title text-title-lg text-on-surface">Peak Milk Tin 400g</span>
+            <span class="font-body text-body-md text-on-surface-variant tabular-nums">Current: 24</span>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <span class="font-body text-body-md text-on-surface">Quantity change</span>
+            <div class="flex items-center gap-gutter-sm">
+              <button type="button" aria-label="Decrease adjustment" class="w-10 h-10 rounded bg-error-container text-on-error-container inline-flex items-center justify-center">
+                <span class="material-symbols-rounded" aria-hidden="true">remove</span>
+              </button>
+              <span class="font-headline text-headline-lg text-error tabular-nums">−2</span>
+              <button type="button" aria-label="Increase adjustment" class="w-10 h-10 rounded bg-surface-container-low text-on-surface inline-flex items-center justify-center">
+                <span class="material-symbols-rounded" aria-hidden="true">add</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-gutter-sm border-t border-outline/30">
+            <span class="font-label text-label-md uppercase text-on-surface-variant">Resulting quantity</span>
+            <span class="font-title text-title-lg text-on-surface tabular-nums">22</span>
+          </div>
+        </div>
+
+        <input type="text" value="2 dented tins from delivery" aria-label="Adjustment note" class="min-h-[48px] px-gutter-md rounded bg-surface-card border border-outline text-on-surface font-body text-body-md">
+
+        <button type="button" class="w-full min-h-[56px] px-gutter-lg rounded bg-error text-on-error font-label text-label-lg inline-flex items-center justify-center">
+          Record adjustment
+        </button>
+      </section>
+
+    </main>
+
+  </div>
+
+
+
+</body></html>

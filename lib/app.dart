@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'data/providers.dart';
 import 'theme/app_theme.dart';
 import 'ui/router.dart';
 
@@ -16,6 +17,14 @@ class StockMeshApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
       routerConfig: router,
+      // Any touch anywhere resets the session inactivity clock (FR-LOGIN-12).
+      // The app always fills the window; individual screens decide their own
+      // layout (grids add columns, forms and receipts stay centred).
+      builder: (context, child) => Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: (_) => ref.read(sessionProvider.notifier).touch(),
+        child: child,
+      ),
     );
   }
 }

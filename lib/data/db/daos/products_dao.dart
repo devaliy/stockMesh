@@ -5,8 +5,6 @@ import '../tables.dart';
 
 part 'products_dao.g.dart';
 
-/// Reference-data access for products. Writes happen only on the Hub
-/// (invariant §1.5) or when a client applies a REF_UPDATE/CATCH_UP snapshot.
 @DriftAccessor(tables: [Products])
 class ProductsDao extends DatabaseAccessor<AppDatabase> with _$ProductsDaoMixin {
   ProductsDao(super.db);
@@ -18,21 +16,29 @@ class ProductsDao extends DatabaseAccessor<AppDatabase> with _$ProductsDaoMixin 
         .watch();
   }
 
-  /// Search by name substring, or exact SKU/barcode match.
-  Stream<List<Product>> watchSearch(String query) {
+  /// Search by name substring, or exact SKU/barcode match. Optionally
+  /// filtered to one category.
+  Stream<List<Product>> watchSearch(String query, {String? categoryId}) {
     final q = query.trim();
-    if (q.isEmpty) return watchActive();
     final like = '%${q.replaceAll('%', r'\%')}%';
-    return (select(products)
-          ..where((p) =>
-              p.isActive.equals(true) &
-              (p.name.like(like) | p.sku.equals(q) | p.barcode.equals(q)))
-          ..orderBy([(p) => OrderingTerm.asc(p.name)]))
-        .watch();
+    final sel = select(products)
+      ..where((p) {
+        Expression<bool> e = p.isActive.equals(true);
+        if (q.isNotEmpty) {
+          e = e & (p.name.like(like) | p.sku.equals(q) | p.barcode.equals(q));
+        }
+        if (categoryId != null) e = e & p.categoryId.equals(categoryId);
+        return e;
+      })
+      ..orderBy([(p) => OrderingTerm.asc(p.name)]);
+    return sel.watch();
   }
 
   Future<Product?> getById(String id) =>
       (select(products)..where((p) => p.id.equals(id))).getSingleOrNull();
+
+  Stream<Product?> watchById(String id) =>
+      (select(products)..where((p) => p.id.equals(id))).watchSingleOrNull();
 
   Future<Product?> getByBarcode(String code) => (select(products)
         ..where((p) => p.barcode.equals(code) & p.isActive.equals(true))
@@ -41,6 +47,12 @@ class ProductsDao extends DatabaseAccessor<AppDatabase> with _$ProductsDaoMixin 
 
   Future<List<Product>> getAll() => select(products).get();
 
+  Future<List<Product>> getActive() =>
+      (select(products)..where((p) => p.isActive.equals(true))).get();
+
+  Future<List<Product>> byCategory(String categoryId) =>
+      (select(products)..where((p) => p.categoryId.equals(categoryId))).get();
+
   Future<int> countActive() async {
     final c = countAll();
     final q = selectOnly(products)
@@ -48,16 +60,5 @@ class ProductsDao extends DatabaseAccessor<AppDatabase> with _$ProductsDaoMixin 
       ..where(products.isActive.equals(true));
     final row = await q.getSingle();
     return row.read(c) ?? 0;
-  }
-
-  Future<void> upsertProduct(ProductsCompanion row) =>
-      into(products).insertOnConflictUpdate(row);
-
-  /// Applies a Hub reference snapshot. The Hub is authoritative, so rows
-  /// always overwrite the local copy (clients never edit products).
-  Future<void> upsertAll(List<Product> rows) async {
-    await batch((b) {
-      b.insertAllOnConflictUpdate(products, rows);
-    });
   }
 }

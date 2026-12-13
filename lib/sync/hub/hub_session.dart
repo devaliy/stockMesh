@@ -1,6 +1,7 @@
 import '../../core/ids.dart';
+import '../../data/db/daos/app_state_dao.dart';
 import '../../data/db/database.dart';
-import '../../security/message_auth.dart';
+import '../../data/ref/ref_registry.dart';
 import '../protocol/codec.dart';
 import '../protocol/messages.dart';
 import '../transport/transport.dart';
@@ -9,15 +10,13 @@ import 'sequencer.dart';
 
 enum SessionState { awaitHello, streaming, closed }
 
-/// Per-client state machine on the Hub (design.md §5):
-/// `AWAIT_HELLO → (auth) → CATCH_UP → STREAMING`.
+/// Per-client state machine on the Hub: `AWAIT_HELLO → CATCH_UP →
+/// STREAMING`.
 ///
-/// Frames that fail MAC verification are dropped silently (M5 acceptance);
-/// only a valid HELLO can move the session forward, and a revoked device
-/// gets HELLO_REJECT{REVOKED} and the socket closed.
-///
-/// The transport subscription is owned by [HubServer.attach]; frames arrive
-/// via [handleRaw] and disconnects via [onTransportClosed].
+/// Authentication is "can you speak under your device key": the HELLO must
+/// open with the registered secret of the device it names. Every later frame
+/// must open under the same key and name the same device; anything else is
+/// dropped silently.
 class HubSession {
   HubSession({
     required this.transport,
@@ -35,145 +34,136 @@ class HubSession {
   SessionState state = SessionState.awaitHello;
   final String sessionId = newId();
 
-  /// Set after a successful HELLO.
   String? deviceId;
-  String? _secret;
+  String? _key;
 
   static const int catchUpChunk = 500;
 
-  /// Processes one raw frame from this session's transport.
   Future<void> handleRaw(String raw) async {
     final frame = Codec.parse(raw);
     if (frame == null) return; // malformed → drop silently
-
-    // Pairing is handled by the server before a session exists; a pairing
-    // frame arriving here is a protocol violation → drop.
-    if (Codec.isPairingType(frame.type)) return;
+    if (Codec.isPairingType(frame.type)) return; // pairing isn't a session
 
     if (state == SessionState.awaitHello) {
       if (frame.type != MsgType.hello) return;
-      await _handleHello(raw, frame);
+      await _handleHello(frame);
       return;
     }
 
-    // STREAMING: every frame must verify under the authenticated secret and
-    // claim the authenticated device id.
-    final secret = _secret;
-    if (secret == null) return;
-    if (frame.deviceId != deviceId) return;
-    if (!Codec.verify(raw, frame, secret)) {
-      server.log('MAC failure from $deviceId — frame dropped');
+    final key = _key;
+    if (key == null || frame.deviceId != deviceId) return;
+    final payload = Codec.open(frame, key);
+    if (payload == null) {
+      server.log('Undecryptable frame from $deviceId — dropped');
       return;
     }
 
     switch (frame.type) {
       case MsgType.eventSubmit:
-        await _handleSubmit(frame);
+        await _handleEventSubmit(EventSubmitPayload.fromJson(payload));
+      case MsgType.refSubmit:
+        await _handleRefSubmit(RefSubmitPayload.fromJson(payload));
       case MsgType.ping:
         _send(MsgType.pong, const <String, dynamic>{});
       case MsgType.pong:
-        break; // liveness bookkeeping is in the server's ping loop
+        break;
       default:
         break;
     }
     _touch();
   }
 
-  Future<void> _handleHello(String raw, Frame frame) async {
-    final payload = HelloPayload.fromJson(frame.payload);
-    final device = await _db.devicesDao.getById(payload.deviceId);
-
+  Future<void> _handleHello(Frame frame) async {
+    final device = await _db.devicesDao.getById(frame.deviceId);
     if (device == null || device.secretHash.isEmpty) {
-      _reject(RejectReason.badAuth);
-      return;
-    }
-    if (device.isRevoked) {
-      _reject(RejectReason.revoked);
+      _rejectPlain(RejectReason.badAuth);
       return;
     }
     if (frame.v != kProtocolVersion) {
-      _reject(RejectReason.version);
+      _rejectPlain(RejectReason.version);
+      return;
+    }
+    final payload = Codec.open(frame, device.secretHash);
+    if (payload == null) {
+      _rejectPlain(RejectReason.badAuth);
+      return;
+    }
+    if (device.isRevoked) {
+      // Sealed, so a bystander can't forge "you are revoked" and make a
+      // client wipe itself.
+      _key = device.secretHash;
+      deviceId = device.deviceId;
+      _send(MsgType.helloReject,
+          const HelloRejectPayload(reason: RejectReason.revoked).toJson());
+      close();
+      return;
+    }
+    final hello = HelloPayload.fromJson(payload);
+    if (hello.deviceId != device.deviceId) {
+      _rejectPlain(RejectReason.badAuth);
       return;
     }
 
-    // Two proofs, both under the registered secret: the envelope MAC and
-    // the nonce-bound challenge response.
-    if (!Codec.verify(raw, frame, device.secretHash)) {
-      _reject(RejectReason.badAuth);
-      return;
-    }
-    final expectedChallenge = MessageAuth.challengeResponse(
-      secretHex: device.secretHash,
-      deviceId: payload.deviceId,
-      nonce: frame.nonce,
-    );
-    if (!MessageAuth.verifyHex(expectedChallenge, payload.challengeResponse)) {
-      _reject(RejectReason.badAuth);
-      return;
-    }
+    deviceId = device.deviceId;
+    _key = device.secretHash;
 
-    deviceId = payload.deviceId;
-    _secret = device.secretHash;
-
-    final latest = await _sequencer.latestSeq();
     _send(
       MsgType.helloAck,
       HelloAckPayload(
         hubTimeMs: DateTime.now().millisecondsSinceEpoch,
-        latestSeq: latest,
+        latestSeq: await _sequencer.latestSeq(),
         sessionId: sessionId,
       ).toJson(),
     );
 
+    // Every ref row at or below this version is already committed (the
+    // version counter is written in the same transaction as the row), so
+    // the first query sees it; anything newer is caught by the sweep.
+    final refMark = await _db.appStateDao.getInt(StateKeys.refSeq) ?? 0;
     final cursor = await _sendCatchUp(
-        fromSeq: payload.lastAckedSeq,
-        refSince: payload.refSnapshotAt,
-        includeRef: true);
+        fromSeq: hello.lastAckedSeq, refSince: hello.lastRefVersion);
 
-    // Register for broadcasts, then run one closing sweep: anything
-    // sequenced between the last chunk query and registration would
-    // otherwise fall in a gap — neither caught up nor broadcast. Duplicates
-    // from the overlap are harmless (client apply is idempotent, §1.3).
+    // Register for broadcasts, then one closing sweep: events and ref rows
+    // written between the first queries and registration would otherwise
+    // fall in a gap. Overlap duplicates are harmless (applies are
+    // idempotent).
     state = SessionState.streaming;
     server.registerStreaming(this);
-    await _sendCatchUp(fromSeq: cursor, refSince: 0, includeRef: false);
+    await _sendCatchUp(
+        fromSeq: cursor,
+        refSince: refMark > hello.lastRefVersion ? refMark : hello.lastRefVersion);
     _touch();
   }
 
-  /// Streams events after [fromSeq] in ≤[catchUpChunk] pieces; returns the
-  /// last hub_seq sent. Reference data rides the first chunk only — rows
-  /// newer than [refSince] (Hub is authoritative; no merging).
-  Future<int> _sendCatchUp({
-    required int fromSeq,
-    required int refSince,
-    required bool includeRef,
-  }) async {
-    final products = !includeRef
-        ? const <WireProduct>[]
-        : (await _db.productsDao.getAll())
-            .where((p) => p.updatedAt > refSince)
-            .map(WireProduct.fromRow)
-            .toList();
-    final staff = !includeRef
-        ? const <WireStaff>[]
-        : (await _db.staffDao.getAll())
-            .where((s) => s.updatedAt > refSince)
-            .map(WireStaff.fromRow)
-            .toList();
+  /// Streams events after [fromSeq] in ≤[catchUpChunk] pieces; reference
+  /// rows newer than [refSince] ride the first chunk. Returns the last
+  /// hub_seq sent.
+  Future<int> _sendCatchUp({required int fromSeq, required int? refSince}) async {
+    final refs = <WireRef>[];
+    if (refSince != null) {
+      for (final entity in refEntities.values) {
+        for (final row in await entity.changedSince(_db, refSince)) {
+          refs.add(WireRef(
+            entity: entity.name,
+            id: entity.idFromJson(row),
+            version: row['refVersion'] as int,
+            data: row,
+          ));
+        }
+      }
+    }
 
     var cursor = fromSeq;
     var first = true;
     while (true) {
-      final events =
-          await _db.eventsDao.afterSeq(cursor, limit: catchUpChunk);
+      final events = await _db.eventsDao.afterSeq(cursor, limit: catchUpChunk);
       final last = events.isEmpty ? cursor : events.last.hubSeq!;
       final done = events.length < catchUpChunk;
       _send(
         MsgType.catchUp,
         CatchUpPayload(
           events: events.map(WireEvent.fromRow).toList(),
-          refProducts: first ? products : const [],
-          refStaff: first ? staff : const [],
+          refs: first ? refs : const [],
           throughSeq: last,
           done: done,
         ).toJson(),
@@ -182,64 +172,84 @@ class HubSession {
       cursor = last;
       if (done) break;
     }
-
     if (deviceId != null) {
       await _db.devicesDao.setLastAckedSeq(deviceId!, cursor);
     }
     return cursor;
   }
 
-  Future<void> _handleSubmit(Frame frame) async {
-    final payload = EventSubmitPayload.fromJson(frame.payload);
+  Future<void> _handleEventSubmit(EventSubmitPayload payload) async {
+    final results = await _sequencer.submitBatch(
+      payload.events,
+      authenticatedDeviceId: deviceId,
+      originSessionId: sessionId,
+    );
     final assignments = <SeqAssignment>[];
     final rejections = <EventRejection>[];
-    final broadcast = <WireEvent>[];
-
-    for (final event in payload.events) {
-      // The submitting session's identity wins over whatever device_id the
-      // payload claims — a client cannot forge another device's events.
-      final result = await _sequencer.submit(event);
-      switch (result) {
-        case SeqAccepted(:final eventId, :final hubSeq, :final isNew):
+    for (final r in results) {
+      switch (r) {
+        case SeqAccepted(:final eventId, :final hubSeq):
           assignments.add(SeqAssignment(eventId: eventId, hubSeq: hubSeq));
-          if (isNew) broadcast.add(event.withSeq(hubSeq));
         case SeqRejected(:final eventId, :final reason):
           rejections.add(EventRejection(eventId: eventId, reason: reason));
       }
     }
-
     if (assignments.isNotEmpty) {
       _send(MsgType.eventAccept,
           EventAcceptPayload(assignments: assignments).toJson());
-      final acked = assignments.map((a) => a.hubSeq).reduce(
-          (a, b) => a > b ? a : b);
-      if (deviceId != null) {
-        await _db.devicesDao.setLastAckedSeq(deviceId!, acked);
-      }
     }
     if (rejections.isNotEmpty) {
+      server.log('Rejected ${rejections.length} event(s) from $deviceId');
       _send(MsgType.eventReject,
           EventRejectPayload(rejections: rejections).toJson());
     }
-    if (broadcast.isNotEmpty) {
-      server.broadcastEvents(broadcast, exceptSession: this);
+  }
+
+  Future<void> _handleRefSubmit(RefSubmitPayload payload) async {
+    final accepted = <String>[];
+    final rejected = <RefRejection>[];
+    for (final m in payload.mutations) {
+      final r = await _sequencer.applyRef(m);
+      switch (r) {
+        case RefApplied():
+          accepted.add(m.mutationId);
+        case RefRefused(:final reason, :final current):
+          rejected.add(RefRejection(
+            mutationId: m.mutationId,
+            entity: m.entity,
+            id: m.id,
+            reason: reason,
+            current: current,
+          ));
+      }
+    }
+    // REF_UPDATE for applied rows reaches this session through the server's
+    // broadcast (sequencer stream); the accept just clears the outbox.
+    if (accepted.isNotEmpty) {
+      _send(MsgType.refAccept, RefAcceptPayload(mutationIds: accepted).toJson());
+    }
+    if (rejected.isNotEmpty) {
+      _send(MsgType.refReject, RefRejectPayload(rejections: rejected).toJson());
     }
   }
 
-  void _reject(String reason) {
-    _send(MsgType.helloReject, HelloRejectPayload(reason: reason).toJson());
+  void _rejectPlain(String reason) {
+    transport.send(Codec.encode(
+      type: MsgType.helloReject,
+      deviceId: HubServer.hubWireId,
+      payload: HelloRejectPayload(reason: reason).toJson(),
+    ));
     close();
   }
 
-  /// Sends a frame authenticated with this session's device secret. The Hub
-  /// signs with the same shared secret, proving to the client that it is
-  /// talking to the paired Hub.
   void _send(String type, Map<String, dynamic> payload) {
+    final key = _key;
+    if (key == null) return;
     transport.send(Codec.encode(
       type: type,
       deviceId: HubServer.hubWireId,
       payload: payload,
-      secretHex: _secret,
+      keyHex: key,
     ));
   }
 
@@ -250,12 +260,10 @@ class HubSession {
   void _touch() {
     final id = deviceId;
     if (id != null) {
-      _db.devicesDao
-          .touchLastSeen(id, DateTime.now().millisecondsSinceEpoch);
+      _db.devicesDao.touchLastSeen(id, DateTime.now().millisecondsSinceEpoch);
     }
   }
 
-  /// Called by the server when this session's transport closes or errors.
   void onTransportClosed() {
     if (state == SessionState.closed) return;
     state = SessionState.closed;

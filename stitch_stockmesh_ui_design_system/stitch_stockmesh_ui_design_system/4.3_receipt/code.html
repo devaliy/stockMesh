@@ -1,0 +1,230 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Receipt — StockMesh</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#006B2C',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#00873A',
+        'on-primary-container': '#FFFFFF',
+        'primary-tint': '#E9F4E5',
+        'accent': '#62DF7D',
+        'on-accent': '#002109',
+        'secondary': '#0051D5',
+        'on-secondary': '#FFFFFF',
+        'tertiary': '#712AE2',
+        'on-tertiary': '#FFFFFF',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'offline': '#64748B',
+        'on-offline': '#FFFFFF',
+        'offline-container': '#E2E8F0',
+        'on-offline-container': '#0F172A',
+        'surface': '#F8F9FF',
+        'on-surface': '#0B1C30',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#0B1C30',
+        'surface-container-low': '#EFF4FF',
+        'surface-container': '#E5EEFF',
+        'on-surface-variant': '#3E4A3D',
+        'outline': '#BDCABA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[884px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <div class="min-h-[884px] max-w-[412px] mx-auto bg-surface px-page-margin py-gutter-lg flex flex-col gap-gutter-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Success Check Header -->
+    <header class="flex flex-col items-center gap-gutter-xs text-center pt-gutter-sm">
+      <div class="w-14 h-14 rounded-full bg-primary text-on-primary flex items-center justify-center">
+        <span class="material-symbols-rounded text-display-lg-mobile" aria-hidden="true">check</span>
+      </div>
+      <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Sale complete</h1>
+    </header>
+
+    <!-- Receipt Card -->
+    <main class="bg-surface-card rounded-lg border border-outline/40 shadow-sm overflow-hidden">
+      <div class="p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="text-center flex flex-col gap-gutter-xs pb-gutter-md border-b border-dashed border-outline">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Mama Ngozi Stores</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Main shop · 13 Dec 2026 · 10:42 AM</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-xs text-body-md font-body pb-gutter-md border-b border-dashed border-outline">
+          <span class="text-on-surface-variant">Receipt</span>
+          <span class="text-right font-semibold text-on-surface tabular-nums">#S-000231</span>
+          <span class="text-on-surface-variant">Served by</span>
+          <span class="text-right text-on-surface">Chidi Okafor</span>
+          <span class="text-on-surface-variant">Customer</span>
+          <span class="text-right text-on-surface">Walk-in customer</span>
+        </div>
+
+        <!-- Line Items -->
+        <div class="flex flex-col gap-gutter-sm pb-gutter-md border-b border-dashed border-outline">
+          <div class="flex items-start justify-between gap-gutter-sm font-body text-body-md">
+            <div>
+              <p class="text-on-surface">Indomie Chicken 70g</p>
+              <p class="text-on-surface-variant tabular-nums">1 × ₦350.00</p>
+            </div>
+            <span class="font-semibold text-on-surface tabular-nums">₦350.00</span>
+          </div>
+          <div class="flex items-start justify-between gap-gutter-sm font-body text-body-md">
+            <div>
+              <p class="text-on-surface">Peak Milk Tin 400g</p>
+              <p class="text-on-surface-variant tabular-nums">2 × ₦1,450.00</p>
+            </div>
+            <span class="font-semibold text-on-surface tabular-nums">₦2,900.00</span>
+          </div>
+          <div class="flex items-start justify-between gap-gutter-sm font-body text-body-md">
+            <div>
+              <p class="text-on-surface">Golden Penny Semovita 1kg</p>
+              <p class="text-on-surface-variant tabular-nums">1 × ₦4,600.00</p>
+            </div>
+            <span class="font-semibold text-on-surface tabular-nums">₦4,600.00</span>
+          </div>
+        </div>
+
+        <!-- Totals & Payments -->
+        <div class="flex flex-col gap-gutter-xs font-body text-body-md">
+          <div class="flex justify-between text-on-surface-variant">
+            <span>Subtotal</span><span class="tabular-nums">₦7,302.33</span>
+          </div>
+          <div class="flex justify-between text-on-surface-variant">
+            <span>Discount</span><span class="tabular-nums">₦0.00</span>
+          </div>
+          <div class="flex justify-between text-on-surface-variant">
+            <span>VAT (7.5%)</span><span class="tabular-nums">₦547.67</span>
+          </div>
+          <div class="flex justify-between pt-gutter-xs border-t border-outline/30 font-title text-title-lg text-on-surface">
+            <span>Total</span><span class="tabular-nums">₦7,850.00</span>
+          </div>
+          <div class="flex justify-between pt-gutter-xs text-on-surface-variant">
+            <span>Cash</span><span class="tabular-nums">₦5,000.00</span>
+          </div>
+          <div class="flex justify-between text-on-surface-variant">
+            <span>Transfer</span><span class="tabular-nums">₦2,850.00</span>
+          </div>
+          <div class="flex justify-between pt-gutter-xs font-label text-label-lg text-primary">
+            <span>Balance owed</span><span class="tabular-nums">₦0.00</span>
+          </div>
+        </div>
+      </div>
+      <!-- Perforated edge strip -->
+      <div class="h-3 bg-surface-container-low border-t border-dashed border-outline"></div>
+    </main>
+
+    <!-- Actions -->
+    <div class="flex flex-col gap-gutter-sm">
+      <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full min-h-[48px] px-gutter-lg rounded bg-surface-card border border-outline text-primary font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm hover:bg-primary-tint">
+        <span class="material-symbols-rounded" aria-hidden="true">share</span>
+        <span data-design-text-token="label-lg">Share receipt</span>
+      </button>
+
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full min-h-[56px] px-gutter-lg rounded bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center hover:bg-primary-container">
+        <span data-design-text-token="label-lg">New sale</span>
+      </button>
+
+      <button type="button" class="min-h-[48px] px-gutter-md rounded text-error font-label text-label-lg inline-flex items-center justify-center hover:bg-error-container/40">
+        Reverse sale
+      </button>
+    </div>
+
+    <!-- Second Frame: Reversed Receipt State -->
+    <section class="pt-gutter-md border-t border-outline/30 flex flex-col gap-gutter-sm">
+      <span data-design-text-token="label-md" class="font-label text-label-md uppercase text-on-surface-variant">Reversed Receipt State</span>
+      <div class="relative bg-surface-card rounded-lg border border-error/40 p-gutter-md flex flex-col gap-gutter-sm overflow-hidden">
+        <div class="flex items-center justify-between">
+          <span class="font-title text-title-lg text-on-surface-variant line-through tabular-nums">#S-000229 · ₦4,200.00</span>
+          <span class="px-gutter-sm py-gutter-xs rounded-full bg-error-container text-on-error-container font-label text-label-sm uppercase">Reversed</span>
+        </div>
+        <div class="py-gutter-xs px-gutter-md self-center -rotate-6 border-2 border-error rounded text-error font-headline text-title-lg uppercase tracking-widest">
+          REVERSED
+        </div>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-error-container bg-error-container/50 rounded p-gutter-sm">
+          Reason: Customer returned damaged tin
+        </p>
+      </div>
+    </section>
+
+  </div>
+
+
+
+</body></html>

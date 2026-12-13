@@ -5,19 +5,19 @@ import '../tables.dart';
 
 part 'projection_dao.g.dart';
 
-/// The stock_levels projection cache (invariant §1.1: always rebuildable as
-/// sum of event deltas — see `InventoryService.rebuildProjection`).
+/// The stock_levels projection cache: quantity per (product, store), always
+/// rebuildable as the sum of event deltas.
 @DriftAccessor(tables: [StockLevels])
 class ProjectionDao extends DatabaseAccessor<AppDatabase>
     with _$ProjectionDaoMixin {
   ProjectionDao(super.db);
 
-  /// Adds [delta] to a product's cached quantity (upsert). Callers must have
-  /// already guaranteed idempotence by checking the event log — this method
-  /// itself is a blind accumulator.
-  Future<void> applyDelta(String productId, int delta) async {
+  /// Adds [delta] to a product's quantity at [storeId] (upsert). Callers
+  /// must already have guaranteed idempotence via the event log.
+  Future<void> applyDelta(String productId, String storeId, int delta) async {
     await into(stockLevels).insert(
-      StockLevelsCompanion.insert(productId: productId, quantity: Value(delta)),
+      StockLevelsCompanion.insert(
+          productId: productId, storeId: storeId, quantity: Value(delta)),
       onConflict: DoUpdate(
         (old) => StockLevelsCompanion.custom(
           quantity: old.quantity + Variable<int>(delta),
@@ -26,22 +26,53 @@ class ProjectionDao extends DatabaseAccessor<AppDatabase>
     );
   }
 
-  Future<int> quantityOf(String productId) async {
+  Future<int> quantityOf(String productId, String storeId) async {
     final row = await (select(stockLevels)
-          ..where((l) => l.productId.equals(productId)))
+          ..where((l) =>
+              l.productId.equals(productId) & l.storeId.equals(storeId)))
         .getSingleOrNull();
     return row?.quantity ?? 0;
   }
 
-  Stream<int> watchQuantity(String productId) => (select(stockLevels)
-        ..where((l) => l.productId.equals(productId)))
-      .watchSingleOrNull()
-      .map((row) => row?.quantity ?? 0);
+  /// Total across all stores.
+  Future<int> totalOf(String productId) async {
+    final sum = stockLevels.quantity.sum();
+    final row = await (selectOnly(stockLevels)
+          ..addColumns([sum])
+          ..where(stockLevels.productId.equals(productId)))
+        .getSingle();
+    return row.read(sum) ?? 0;
+  }
 
-  /// Map of productId → quantity for every product with a level row.
-  Stream<Map<String, int>> watchAllLevels() =>
-      select(stockLevels).watch().map((rows) =>
-          {for (final r in rows) r.productId: r.quantity});
+  /// productId → quantity at one store (or summed over all stores when
+  /// [storeId] is null).
+  Stream<Map<String, int>> watchLevels({String? storeId}) {
+    final q = select(stockLevels);
+    if (storeId != null) q.where((l) => l.storeId.equals(storeId));
+    return q.watch().map((rows) {
+      final out = <String, int>{};
+      for (final r in rows) {
+        out[r.productId] = (out[r.productId] ?? 0) + r.quantity;
+      }
+      return out;
+    });
+  }
+
+  /// storeId → quantity for one product.
+  Stream<Map<String, int>> watchProductByStore(String productId) =>
+      (select(stockLevels)..where((l) => l.productId.equals(productId)))
+          .watch()
+          .map((rows) => {for (final r in rows) r.storeId: r.quantity});
+
+  /// True when any product holds a positive quantity at [storeId].
+  Future<bool> storeHasStock(String storeId) async {
+    final row = await (select(stockLevels)
+          ..where((l) =>
+              l.storeId.equals(storeId) & l.quantity.isBiggerThanValue(0))
+          ..limit(1))
+        .getSingleOrNull();
+    return row != null;
+  }
 
   Future<List<StockLevel>> getAll() => select(stockLevels).get();
 

@@ -3,69 +3,68 @@ import 'dart:convert';
 import '../../security/message_auth.dart';
 import 'messages.dart';
 
-/// Protocol version. Bump on breaking wire changes; HELLO_REJECT{VERSION}
-/// bounces mismatched peers.
-const int kProtocolVersion = 1;
+/// Protocol version. v2 = encrypted frames + reference-data sync.
+/// HELLO_REJECT{VERSION} bounces mismatched peers.
+const int kProtocolVersion = 2;
 
-/// A decoded, MAC-verified frame.
+/// A parsed envelope. For encrypted frames [payload] is null until
+/// [Codec.open] decrypts [sealed].
 class Frame {
   const Frame({
     required this.v,
     required this.type,
     required this.deviceId,
     required this.nonce,
-    required this.payload,
+    this.payload,
+    this.sealed,
   });
 
   final int v;
   final String type;
   final String deviceId;
   final String nonce;
-  final Map<String, dynamic> payload;
+  final Map<String, dynamic>? payload;
+  final String? sealed;
+
+  /// Additional authenticated data: binds version, type, sender and nonce
+  /// to the ciphertext so none can be swapped.
+  String get aad => '$v|$type|$deviceId|$nonce';
 }
 
-/// JSON envelope encode/decode + HMAC (design.md §5).
+/// JSON envelope encode/decode.
 ///
-/// The MAC is computed over the exact serialized payload string that ships
-/// inside the frame, so there is no canonicalization step to get wrong:
-/// both sides re-encode the decoded payload map with Dart's [jsonEncode],
-/// which preserves key order through a decode/encode round trip.
+/// ```json
+/// {"v":2,"type":"EVENT_SUBMIT","device_id":"…","nonce":"…","ct":"<base64>"}
+/// ```
+/// Pairing frames carry a plaintext `payload` instead of `ct`.
 abstract final class Codec {
-  /// Builds an authenticated frame. [secretHex] is the sender's device
-  /// secret; pairing messages pass null and carry an empty MAC (§6.2 — the
-  /// pairing token is the authorization).
+  /// Builds a frame. With [keyHex] the payload is sealed (AES-256-GCM);
+  /// without it (pairing only) it travels as plaintext.
   static String encode({
     required String type,
     required String deviceId,
     required Map<String, dynamic> payload,
-    String? secretHex,
+    String? keyHex,
     String? nonce,
   }) {
     final n = nonce ?? MessageAuth.nonce();
-    final payloadJson = jsonEncode(payload);
-    final mac = secretHex == null
-        ? ''
-        : MessageAuth.envelopeMac(
-            secretHex: secretHex,
-            v: kProtocolVersion,
-            type: type,
-            deviceId: deviceId,
-            nonce: n,
-            payloadJson: payloadJson,
-          );
-    return jsonEncode({
+    final envelope = <String, dynamic>{
       'v': kProtocolVersion,
       'type': type,
       'device_id': deviceId,
       'nonce': n,
-      'payload': payload,
-      'mac': mac,
-    });
+    };
+    if (keyHex == null) {
+      envelope['payload'] = payload;
+    } else {
+      final aad = '$kProtocolVersion|$type|$deviceId|$n';
+      envelope['ct'] =
+          MessageAuth.seal(keyHex, utf8.encode(jsonEncode(payload)), aad);
+    }
+    return jsonEncode(envelope);
   }
 
-  /// Parses a frame WITHOUT verifying its MAC. Returns null on malformed
-  /// input. Callers must follow up with [verify] (except for PAIR_REQUEST,
-  /// which is unauthenticated by design).
+  /// Parses an envelope without decrypting. Null on malformed input.
   static Frame? parse(String raw) {
     final Object? decoded;
     try {
@@ -79,41 +78,39 @@ abstract final class Codec {
     final deviceId = decoded['device_id'];
     final nonce = decoded['nonce'];
     final payload = decoded['payload'];
-    if (v is! int ||
-        type is! String ||
-        deviceId is! String ||
-        nonce is! String ||
-        payload is! Map<String, dynamic>) {
+    final ct = decoded['ct'];
+    if (v is! int || type is! String || deviceId is! String || nonce is! String) {
       return null;
     }
+    if (payload != null && payload is! Map<String, dynamic>) return null;
+    if (ct != null && ct is! String) return null;
+    if (payload == null && ct == null) return null;
     return Frame(
-        v: v, type: type, deviceId: deviceId, nonce: nonce, payload: payload);
-  }
-
-  /// True when [raw]'s MAC verifies under [secretHex]. Uses the re-encoded
-  /// payload (see class docs) and constant-time comparison.
-  static bool verify(String raw, Frame frame, String secretHex) {
-    final Object? decoded;
-    try {
-      decoded = jsonDecode(raw);
-    } on FormatException {
-      return false;
-    }
-    if (decoded is! Map<String, dynamic>) return false;
-    final mac = decoded['mac'];
-    if (mac is! String || mac.isEmpty) return false;
-    final expected = MessageAuth.envelopeMac(
-      secretHex: secretHex,
-      v: frame.v,
-      type: frame.type,
-      deviceId: frame.deviceId,
-      nonce: frame.nonce,
-      payloadJson: jsonEncode(frame.payload),
+      v: v,
+      type: type,
+      deviceId: deviceId,
+      nonce: nonce,
+      payload: payload as Map<String, dynamic>?,
+      sealed: ct as String?,
     );
-    return MessageAuth.verifyHex(expected, mac);
   }
 
-  /// True for the message types allowed to arrive without a MAC.
+  /// Decrypts [frame] under [keyHex]. Null when it isn't sealed, or the key
+  /// or any authenticated field doesn't match (tampering, wrong device).
+  static Map<String, dynamic>? open(Frame frame, String keyHex) {
+    final sealed = frame.sealed;
+    if (sealed == null) return null;
+    final bytes = MessageAuth.open(keyHex, sealed, frame.aad);
+    if (bytes == null) return null;
+    try {
+      final decoded = jsonDecode(utf8.decode(bytes));
+      return decoded is Map<String, dynamic> ? decoded : null;
+    } on FormatException {
+      return null;
+    }
+  }
+
+  /// Message types allowed to travel unencrypted.
   static bool isPairingType(String type) =>
       type == MsgType.pairRequest ||
       type == MsgType.pairAccept ||

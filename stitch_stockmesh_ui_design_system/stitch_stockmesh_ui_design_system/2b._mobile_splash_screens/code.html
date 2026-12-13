@@ -1,0 +1,204 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mobile Splash Screens — StockMesh</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#006B2C',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#00873A',
+        'on-primary-container': '#FFFFFF',
+        'primary-tint': '#E9F4E5',
+        'accent': '#62DF7D',
+        'on-accent': '#002109',
+        'secondary': '#0051D5',
+        'on-secondary': '#FFFFFF',
+        'tertiary': '#712AE2',
+        'on-tertiary': '#FFFFFF',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'offline': '#64748B',
+        'on-offline': '#FFFFFF',
+        'offline-container': '#E2E8F0',
+        'on-offline-container': '#0F172A',
+        'surface': '#F8F9FF',
+        'on-surface': '#0B1C30',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#0B1C30',
+        'surface-container-low': '#EFF4FF',
+        'surface-container': '#E5EEFF',
+        'on-surface-variant': '#3E4A3D',
+        'outline': '#BDCABA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <div class="max-w-[1280px] mx-auto px-gutter-xl py-gutter-xl flex flex-col gap-gutter-xl">
+
+    <header class="flex flex-col gap-gutter-xs">
+      <span data-design-text-token="label-md" class="font-label text-label-md uppercase text-primary">Prompt 2b · Mobile Splash (Android 12+)</span>
+      <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Launch &amp; Opening Your Shop States</h1>
+      <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+        Android 12+ splash icon centred inside a 240dp safe circle, light variant, and the &#34;Getting your shop ready…&#34; loading state.
+      </p>
+    </header>
+
+    <main class="grid grid-cols-1 md:grid-cols-3 gap-gutter-xl items-start">
+
+      <!-- Frame 1: Primary Green Splash -->
+      <div class="flex flex-col items-center gap-gutter-sm">
+        <span data-design-text-token="label-md" class="font-label text-label-md uppercase text-on-surface-variant">Primary (#006B2C)</span>
+        <div class="w-full max-w-[360px] h-[720px] rounded-xl bg-primary text-on-primary shadow-md border border-outline/30 p-gutter-lg flex flex-col items-center justify-between">
+          <div class="h-12"></div>
+          <div class="w-[200px] h-[200px] rounded-full border border-dashed border-on-primary/30 flex items-center justify-center">
+            <svg width="96" height="96" viewBox="0 0 48 48" fill="none" aria-label="StockMesh logo">
+              <polygon points="24,8 38,16 38,32 24,40 10,32 10,16" stroke="#FFFFFF" stroke-width="3.5" stroke-linejoin="round"></polygon>
+              <line x1="24" y1="8" x2="24" y2="40" stroke="#FFFFFF" stroke-width="3"></line>
+              <line x1="10" y1="16" x2="38" y2="32" stroke="#FFFFFF" stroke-width="3"></line>
+              <line x1="38" y1="16" x2="10" y2="32" stroke="#FFFFFF" stroke-width="3"></line>
+              <circle cx="24" cy="24" r="6" fill="#FFFFFF"></circle>
+              <circle cx="24" cy="8" r="3.5" fill="#FFFFFF"></circle>
+              <circle cx="38" cy="16" r="3.5" fill="#FFFFFF"></circle>
+              <circle cx="38" cy="32" r="3.5" fill="#FFFFFF"></circle>
+              <circle cx="24" cy="40" r="3.5" fill="#FFFFFF"></circle>
+              <circle cx="10" cy="32" r="3.5" fill="#FFFFFF"></circle>
+              <circle cx="10" cy="16" r="3.5" fill="#FFFFFF"></circle>
+            </svg>
+          </div>
+          <div class="flex flex-col items-center gap-gutter-xs pb-gutter-lg">
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-primary">StockMesh</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-primary/90">Works offline</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Frame 2: Light Variant -->
+      <div class="flex flex-col items-center gap-gutter-sm">
+        <span data-design-text-token="label-md" class="font-label text-label-md uppercase text-on-surface-variant">Light Variant (#F8F9FF)</span>
+        <div class="w-full max-w-[360px] h-[720px] rounded-xl bg-surface text-on-surface shadow-md border border-outline/40 p-gutter-lg flex flex-col items-center justify-between">
+          <div class="h-12"></div>
+          <div class="w-[200px] h-[200px] rounded-full border border-dashed border-outline/60 flex items-center justify-center">
+            <svg width="96" height="96" viewBox="0 0 48 48" fill="none" aria-label="StockMesh logo">
+              <polygon points="24,8 38,16 38,32 24,40 10,32 10,16" stroke="#006B2C" stroke-width="3.5" stroke-linejoin="round"></polygon>
+              <line x1="24" y1="8" x2="24" y2="40" stroke="#006B2C" stroke-width="3"></line>
+              <line x1="10" y1="16" x2="38" y2="32" stroke="#006B2C" stroke-width="3"></line>
+              <line x1="38" y1="16" x2="10" y2="32" stroke="#006B2C" stroke-width="3"></line>
+              <circle cx="24" cy="24" r="6" fill="#006B2C"></circle>
+              <circle cx="24" cy="8" r="3.5" fill="#006B2C"></circle>
+              <circle cx="38" cy="16" r="3.5" fill="#006B2C"></circle>
+              <circle cx="38" cy="32" r="3.5" fill="#006B2C"></circle>
+              <circle cx="24" cy="40" r="3.5" fill="#006B2C"></circle>
+              <circle cx="10" cy="32" r="3.5" fill="#006B2C"></circle>
+              <circle cx="10" cy="16" r="3.5" fill="#006B2C"></circle>
+            </svg>
+          </div>
+          <div class="flex flex-col items-center gap-gutter-xs pb-gutter-lg">
+            <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">StockMesh</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Works offline</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Frame 3: Opening Your Shop Loading State -->
+      <div class="flex flex-col items-center gap-gutter-sm">
+        <span data-design-text-token="label-md" class="font-label text-label-md uppercase text-on-surface-variant">Opening Your Shop</span>
+        <div class="w-full max-w-[360px] h-[720px] rounded-xl bg-surface text-on-surface shadow-md border border-outline/40 p-gutter-xl flex flex-col items-center justify-center gap-gutter-lg">
+          <div class="w-20 h-20 rounded-lg bg-primary-tint flex items-center justify-center">
+            <svg width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <polygon points="24,8 38,16 38,32 24,40 10,32 10,16" stroke="#006B2C" stroke-width="3.5" stroke-linejoin="round"></polygon>
+              <line x1="24" y1="8" x2="24" y2="40" stroke="#006B2C" stroke-width="3"></line>
+              <line x1="10" y1="16" x2="38" y2="32" stroke="#006B2C" stroke-width="3"></line>
+              <line x1="38" y1="16" x2="10" y2="32" stroke="#006B2C" stroke-width="3"></line>
+              <circle cx="24" cy="24" r="6" fill="#006B2C"></circle>
+            </svg>
+          </div>
+          <div class="w-full max-w-[220px] h-1.5 rounded-full bg-surface-container overflow-hidden">
+            <div class="w-1/2 h-full rounded-full bg-primary"></div>
+          </div>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant">Getting your shop ready…</p>
+        </div>
+      </div>
+
+    </main>
+
+  </div>
+
+
+
+</body></html>

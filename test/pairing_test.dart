@@ -1,101 +1,127 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stockmesh/data/db/daos/app_state_dao.dart';
 import 'package:stockmesh/data/db/database.dart';
+import 'package:stockmesh/data/ref/ref_registry.dart';
+import 'package:stockmesh/domain/models/business_settings.dart';
+import 'package:stockmesh/security/message_auth.dart';
 import 'package:stockmesh/security/pairing.dart';
 import 'package:stockmesh/security/pin_hasher.dart';
-import 'package:stockmesh/sync/protocol/codec.dart';
-import 'package:stockmesh/sync/protocol/messages.dart';
 import 'package:stockmesh/sync/transport/memory_transport.dart';
+import 'package:stockmesh/sync/transport/transport.dart';
 
 import 'helpers/test_db.dart';
 
 void main() {
-  late AppDatabase db;
+  late AppDatabase hubDb;
+  late AppDatabase clientDb;
   late PairingService service;
+  final wire = <String>[];
 
   setUp(() async {
-    db = testDb();
-    await db.appStateDao.set(StateKeys.businessName, 'Test Shop');
-    await db.appStateDao.set(StateKeys.currency, '₦');
-    service = PairingService(db);
+    hubDb = testDb();
+    clientDb = testDb();
+    wire.clear();
+    await refEntities[RefEntityName.setting]!.upsert(hubDb, {
+      'key': SettingKeys.company,
+      'value': '{"businessName":"Test Shop"}',
+      'refVersion': 1,
+      'updatedAt': 1,
+    });
+    service = PairingService(hubDb, localIp: () async => '192.168.1.7');
   });
 
-  tearDown(() => db.close());
+  tearDown(() async {
+    await hubDb.close();
+    await clientDb.close();
+  });
 
-  String pairRequestFrame(String token, {String deviceId = 'device-x'}) =>
-      Codec.encode(
-        type: MsgType.pairRequest,
-        deviceId: deviceId,
-        payload: PairRequestPayload(
-          token: token,
-          deviceId: deviceId,
-          deviceName: 'Test phone',
-          roleRequested: 'ATTENDANT',
-        ).toJson(),
-      );
-
-  Future<Frame?> handleAndReply(String frameJson) async {
+  /// Dials the Hub's pairing handler over a memory pipe, recording every
+  /// frame in both directions.
+  Future<Transport> connect(String host, int port) async {
     final pair = MemoryTransportPair();
-    Frame? reply;
-    final sub = pair.client.incoming.listen((raw) {
-      reply ??= Codec.parse(raw);
+    pair.client.incoming.listen(wire.add);
+    var first = true;
+    pair.server.incoming.listen((raw) {
+      wire.add(raw);
+      if (first) {
+        first = false;
+        unawaited(service.handle(pair.server, raw));
+      }
     });
-    await service.handle(pair.server, frameJson);
-    await Future<void>.delayed(const Duration(milliseconds: 50));
-    await sub.cancel();
-    return reply;
+    return pair.client;
   }
 
-  test('valid token pairs the device and hands out a secret', () async {
+  Future<PairOutcome> pairWith(PairingQr qr, {String deviceId = 'device-x'}) =>
+      PairingClient(clientDb).pair(
+        qr: qr,
+        deviceId: deviceId,
+        deviceName: 'Test phone',
+        connect: connect,
+        timeout: const Duration(seconds: 2),
+      );
+
+  test('valid token pairs the device; both sides hold the same secret',
+      () async {
     final qr = await service.issueToken();
-    final reply = await handleAndReply(pairRequestFrame(qr.token));
+    expect(qr.ip, '192.168.1.7');
+    final outcome = await pairWith(qr);
 
-    expect(reply, isNotNull);
-    expect(reply!.type, MsgType.pairAccept);
-    final accept = PairAcceptPayload.fromJson(reply.payload);
-    expect(accept.businessName, 'Test Shop');
-    expect(accept.deviceSecret, hasLength(64)); // 32 bytes hex
-
-    final device = await db.devicesDao.getById('device-x');
-    expect(device, isNotNull);
-    expect(device!.secretHash, accept.deviceSecret);
-    expect(device.role, 'ATTENDANT');
+    expect(outcome.ok, isTrue, reason: outcome.error);
+    expect(outcome.businessName, 'Test Shop');
+    final device = (await hubDb.devicesDao.getById('device-x'))!;
+    expect(device.role, 'CLIENT');
+    final secret = await clientDb.appStateDao.get(StateKeys.ownSecret);
+    expect(secret, device.secretHash);
+    expect(secret, hasLength(64));
+    expect(await clientDb.appStateDao.get(StateKeys.role), 'CLIENT');
   });
 
-  test('M5: a used token is burned — replay gets BAD_TOKEN', () async {
+  test('neither the token nor the secret crosses the wire in clear', () async {
     final qr = await service.issueToken();
-    final first = await handleAndReply(pairRequestFrame(qr.token));
-    expect(first!.type, MsgType.pairAccept);
-
-    final replay = await handleAndReply(
-        pairRequestFrame(qr.token, deviceId: 'device-y'));
-    expect(replay!.type, MsgType.pairReject);
-    expect(PairRejectPayload.fromJson(replay.payload).reason, 'BAD_TOKEN');
-    expect(await db.devicesDao.getById('device-y'), isNull);
+    await pairWith(qr);
+    final secret = (await hubDb.devicesDao.getById('device-x'))!.secretHash;
+    expect(wire, isNotEmpty);
+    for (final frame in wire) {
+      expect(frame.contains(qr.token), isFalse);
+      expect(frame.contains(secret), isFalse);
+    }
   });
 
-  test('M5: unknown token is rejected', () async {
-    final reply = await handleAndReply(pairRequestFrame('not-a-real-token'));
-    expect(reply!.type, MsgType.pairReject);
+  test('a used token is burned: replay is refused', () async {
+    final qr = await service.issueToken();
+    expect((await pairWith(qr)).ok, isTrue);
+    final again = await pairWith(qr, deviceId: 'device-y');
+    expect(again.ok, isFalse);
+    expect(again.error, contains('expired'));
+    expect(await hubDb.devicesDao.getById('device-y'), isNull);
   });
 
-  test('revoked device cannot re-pair even with a fresh token', () async {
-    final qr1 = await service.issueToken();
-    final first = await handleAndReply(pairRequestFrame(qr1.token));
-    expect(first!.type, MsgType.pairAccept);
-
-    await db.devicesDao.revoke('device-x');
-
-    final qr2 = await service.issueToken();
-    final again = await handleAndReply(pairRequestFrame(qr2.token));
-    expect(again!.type, MsgType.pairReject);
-    expect(PairRejectPayload.fromJson(again.payload).reason, 'REVOKED');
+  test('an unknown token is refused', () async {
+    final outcome = await pairWith(PairingQr(
+        ip: '192.168.1.7', port: 1, token: MessageAuth.randomSecretHex()));
+    expect(outcome.ok, isFalse);
+    expect(await hubDb.devicesDao.getAll(), isEmpty);
   });
 
-  test('QR payload round-trips', () async {
+  test('a revoked device cannot re-pair even with a fresh token', () async {
+    expect((await pairWith(await service.issueToken())).ok, isTrue);
+    await hubDb.devicesDao.revoke('device-x');
+    final again = await pairWith(await service.issueToken());
+    expect(again.ok, isFalse);
+    expect(again.error, contains('removed'));
+  });
+
+  test('no local IP means no QR', () async {
+    final offline = PairingService(hubDb, localIp: () async => null);
+    expect(offline.issueToken(), throwsA(isA<NoLocalIpException>()));
+  });
+
+  test('QR payload round-trips', () {
     const qr = PairingQr(ip: '192.168.1.7', port: 47800, token: 'abc123');
-    final decoded = PairingQr.decode(qr.encode());
-    expect(decoded!.ip, '192.168.1.7');
+    final decoded = PairingQr.decode(qr.encode())!;
+    expect(decoded.ip, '192.168.1.7');
     expect(decoded.port, 47800);
     expect(decoded.token, 'abc123');
     expect(PairingQr.decode('random text'), isNull);
@@ -107,7 +133,6 @@ void main() {
     expect(PinHasher.verify('4821', stored), isTrue);
     expect(PinHasher.verify('4822', stored), isFalse);
     expect(PinHasher.verify('4821', 'malformed'), isFalse);
-    // Same PIN, new salt → different hash.
     expect(PinHasher.hash('4821'), isNot(stored));
   });
 }

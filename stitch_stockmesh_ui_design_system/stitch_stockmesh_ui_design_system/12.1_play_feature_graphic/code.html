@@ -1,0 +1,198 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Play Feature Graphic (1024×500) — StockMesh</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#006B2C',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#00873A',
+        'on-primary-container': '#FFFFFF',
+        'primary-tint': '#E9F4E5',
+        'accent': '#62DF7D',
+        'on-accent': '#002109',
+        'secondary': '#0051D5',
+        'on-secondary': '#FFFFFF',
+        'tertiary': '#712AE2',
+        'on-tertiary': '#FFFFFF',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'offline': '#64748B',
+        'on-offline': '#FFFFFF',
+        'offline-container': '#E2E8F0',
+        'on-offline-container': '#0F172A',
+        'surface': '#F8F9FF',
+        'on-surface': '#0B1C30',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#0B1C30',
+        'surface-container-low': '#EFF4FF',
+        'surface-container': '#E5EEFF',
+        'on-surface-variant': '#3E4A3D',
+        'outline': '#BDCABA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[1024px] flex items-center justify-center p-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Exact 1024x500 Feature Graphic Canvas -->
+  <main class="w-[1024px] h-[500px] bg-primary text-on-primary rounded-lg shadow-md overflow-hidden grid grid-cols-12 items-center px-gutter-xl">
+
+    <!-- Left: Logo, Name & Tagline -->
+    <section class="col-span-6 flex flex-col gap-gutter-md pr-gutter-lg">
+      <div class="flex items-center gap-gutter-md">
+        <div class="w-16 h-16 rounded-lg bg-primary-container border border-accent/40 flex items-center justify-center shrink-0">
+          <svg width="38" height="38" viewBox="0 0 48 48" fill="none" aria-label="StockMesh">
+            <polygon points="24,8 38,16 38,32 24,40 10,32 10,16" stroke="#FFFFFF" stroke-width="3.5" stroke-linejoin="round"></polygon>
+            <line x1="24" y1="8" x2="24" y2="40" stroke="#FFFFFF" stroke-width="3"></line>
+            <line x1="10" y1="16" x2="38" y2="32" stroke="#FFFFFF" stroke-width="3"></line>
+            <line x1="38" y1="16" x2="10" y2="32" stroke="#FFFFFF" stroke-width="3"></line>
+            <circle cx="24" cy="24" r="6" fill="#FFFFFF"></circle>
+          </svg>
+        </div>
+        <h1 data-design-text-token="display-lg" class="font-display text-display-lg text-on-primary">StockMesh</h1>
+      </div>
+      <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-primary">
+        Your shop, in sync — even offline.
+      </p>
+      <div class="flex flex-wrap items-center gap-gutter-xs pt-gutter-xs">
+        <span class="px-gutter-sm py-1 rounded-full bg-surface text-primary font-label text-label-sm uppercase">Offline POS</span>
+        <span class="px-gutter-sm py-1 rounded-full bg-primary-container text-on-primary font-label text-label-sm uppercase">Wi-Fi Mesh</span>
+        <span class="px-gutter-sm py-1 rounded-full bg-primary-container text-on-primary font-label text-label-sm uppercase">Credit Ledger</span>
+      </div>
+    </section>
+
+    <!-- Right: Two Angled Phone Mockups (Sell & Reports) -->
+    <section class="col-span-6 h-full relative flex items-center justify-center gap-gutter-md">
+      <!-- Phone 1: Sell -->
+      <div class="w-[210px] h-[380px] rounded-xl bg-surface text-on-surface border-4 border-on-surface shadow-lg p-gutter-sm flex flex-col justify-between -rotate-6 translate-y-4">
+        <div class="flex items-center justify-between">
+          <span class="font-title text-body-lg font-bold leading-none">Sell</span>
+          <span class="px-gutter-xs py-0.5 rounded-full bg-primary-tint text-primary font-label text-label-sm leading-none">LIVE</span>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-xs flex-1 py-gutter-sm">
+          <div class="rounded bg-surface-card border border-primary p-gutter-xs flex flex-col justify-between">
+            <span class="font-label text-label-sm">Indomie 70g</span>
+            <span class="font-label text-label-sm text-primary tabular-nums">₦350</span>
+          </div>
+          <div class="rounded bg-surface-card border border-outline/40 p-gutter-xs flex flex-col justify-between">
+            <span class="font-label text-label-sm">Peak Milk</span>
+            <span class="font-label text-label-sm tabular-nums">₦1,450</span>
+          </div>
+          <div class="rounded bg-surface-card border border-outline/40 p-gutter-xs flex flex-col justify-between">
+            <span class="font-label text-label-sm">Semovita</span>
+            <span class="font-label text-label-sm tabular-nums">₦4,600</span>
+          </div>
+          <div class="rounded bg-surface-card border border-outline/40 p-gutter-xs flex flex-col justify-between">
+            <span class="font-label text-label-sm">Coke 50cl</span>
+            <span class="font-label text-label-sm tabular-nums">₦450</span>
+          </div>
+        </div>
+        <div class="rounded-lg bg-primary text-on-primary p-gutter-xs text-center font-label text-label-sm tabular-nums">
+          4 items · ₦7,850 →
+        </div>
+      </div>
+
+      <!-- Phone 2: Reports -->
+      <div class="w-[210px] h-[380px] rounded-xl bg-surface text-on-surface border-4 border-on-surface shadow-lg p-gutter-sm flex flex-col justify-between rotate-6 translate-y-8">
+        <div class="flex items-center justify-between">
+          <span class="font-title text-body-lg font-bold leading-none">Reports</span>
+          <span class="font-label text-label-sm text-on-surface-variant leading-none">7 days</span>
+        </div>
+        <div class="bg-surface-card rounded border border-outline/30 p-gutter-xs">
+          <span class="font-label text-label-sm text-on-surface-variant">Net sales</span>
+          <p class="font-title text-title-lg text-on-surface tabular-nums">₦1,245,000</p>
+        </div>
+        <div class="flex-1 bg-surface-card rounded border border-outline/30 p-gutter-sm grid grid-cols-5 items-end gap-1 my-gutter-xs">
+          <div class="w-full rounded-t bg-tertiary h-[50%]"></div>
+          <div class="w-full rounded-t bg-tertiary h-[70%]"></div>
+          <div class="w-full rounded-t bg-tertiary h-[55%]"></div>
+          <div class="w-full rounded-t bg-tertiary h-[85%]"></div>
+          <div class="w-full rounded-t bg-tertiary h-[100%]"></div>
+        </div>
+        <div class="bg-surface-card rounded border border-outline/30 p-gutter-xs flex items-center justify-between font-label text-label-sm">
+          <span>Gross profit</span>
+          <span class="text-primary tabular-nums">₦312,000</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+
+
+</body></html>

@@ -1,0 +1,282 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>System States &amp; Feedback — StockMesh</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#006B2C',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#00873A',
+        'on-primary-container': '#FFFFFF',
+        'primary-tint': '#E9F4E5',
+        'accent': '#62DF7D',
+        'on-accent': '#002109',
+        'secondary': '#0051D5',
+        'on-secondary': '#FFFFFF',
+        'tertiary': '#712AE2',
+        'on-tertiary': '#FFFFFF',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'offline': '#64748B',
+        'on-offline': '#FFFFFF',
+        'offline-container': '#E2E8F0',
+        'on-offline-container': '#0F172A',
+        'surface': '#F8F9FF',
+        'on-surface': '#0B1C30',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#0B1C30',
+        'surface-container-low': '#EFF4FF',
+        'surface-container': '#E5EEFF',
+        'on-surface-variant': '#3E4A3D',
+        'outline': '#BDCABA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <div class="max-w-[1280px] mx-auto px-gutter-xl py-gutter-xl flex flex-col gap-gutter-xl">
+
+    <header class="flex flex-col gap-gutter-xs">
+      <span data-design-text-token="label-md" class="font-label text-label-md uppercase text-primary">Prompt 10 · System States</span>
+      <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">States, Feedback &amp; Offline</h1>
+      <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+        Banners, toasts, destructive confirmation dialogs, connection recovery, loading skeletons, and consistent 4-colour empty-state illustrations.
+      </p>
+    </header>
+
+    <!-- Offline Banner & Toasts -->
+    <section class="flex flex-col gap-gutter-md">
+      <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Banners &amp; Toasts</h2>
+
+      <!-- Offline Banner -->
+      <div role="status" class="rounded-lg bg-offline-container text-on-offline-container px-gutter-md py-gutter-sm flex items-center gap-gutter-sm border border-outline/40">
+        <span class="material-symbols-rounded text-title-lg" aria-hidden="true">cloud_off</span>
+        <span class="font-body text-body-md font-semibold">You&#39;re offline — sales are saved and will sync when you reconnect</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+        <!-- Sync Conflict Toast -->
+        <div role="status" class="rounded-lg bg-warning-container text-on-warning-container p-gutter-md flex items-start gap-gutter-sm shadow-sm">
+          <span class="material-symbols-rounded shrink-0" aria-hidden="true">sync_problem</span>
+          <span class="font-body text-body-md">Your change to Peak Milk price was undone by the main phone</span>
+        </div>
+
+        <!-- Success Toast -->
+        <div role="status" class="rounded-lg bg-primary text-on-primary p-gutter-md flex items-center gap-gutter-sm shadow-sm">
+          <span class="material-symbols-rounded shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+          <span class="font-body text-body-md">Sale #S-000231 saved and synced</span>
+        </div>
+
+        <!-- Error Toast -->
+        <div role="alert" class="rounded-lg bg-error text-on-error p-gutter-md flex items-center gap-gutter-sm shadow-sm">
+          <span class="material-symbols-rounded shrink-0" aria-hidden="true">error</span>
+          <span class="font-body text-body-md">Could not save backup. Check storage space.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Phone Not Found & Destructive Confirmation Dialog -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg items-stretch">
+
+      <!-- Main Phone Not Found -->
+      <article class="bg-surface-card rounded-lg border border-outline/30 shadow-sm p-gutter-xl flex flex-col items-center text-center gap-gutter-md">
+        <div class="w-16 h-16 rounded-full bg-offline-container text-on-offline-container flex items-center justify-center">
+          <span class="material-symbols-rounded text-display-lg-mobile" aria-hidden="true">wifi_off</span>
+        </div>
+        <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Main phone not found</h2>
+        <ul class="text-left font-body text-body-md text-on-surface-variant flex flex-col gap-gutter-xs max-w-sm">
+          <li>• Make sure both phones are on the same shop Wi-Fi or hotspot.</li>
+          <li>• Check that StockMesh is open on the main phone.</li>
+        </ul>
+        <div class="flex flex-wrap items-center justify-center gap-gutter-sm pt-gutter-xs">
+          <button type="button" class="min-h-[48px] px-gutter-lg rounded bg-primary text-on-primary font-label text-label-lg">Retry</button>
+          <button type="button" class="min-h-[48px] px-gutter-lg rounded bg-surface-card border border-outline text-primary font-label text-label-lg">Enter address manually</button>
+        </div>
+      </article>
+
+      <!-- Destructive Confirmation Dialog -->
+      <article class="bg-surface-card rounded-xl border border-outline/40 shadow-md p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="w-12 h-12 rounded-full bg-error-container text-on-error-container flex items-center justify-center">
+            <span class="material-symbols-rounded text-headline-lg" aria-hidden="true">warning</span>
+          </div>
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Reverse sale #S-000231?</h2>
+          <p class="font-body text-body-md text-on-surface-variant">
+            This will return 4 items to Main shop stock and mark the receipt as reversed. This cannot be undone.
+          </p>
+        </div>
+        <div class="flex items-center justify-end gap-gutter-sm">
+          <button type="button" class="min-h-[48px] px-gutter-lg rounded bg-surface-card border border-outline text-on-surface font-label text-label-lg">Cancel</button>
+          <button type="button" class="min-h-[48px] px-gutter-lg rounded bg-error text-on-error font-label text-label-lg">Reverse sale</button>
+        </div>
+      </article>
+
+    </section>
+
+    <!-- Loading Skeletons -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg">
+      <!-- List Skeleton -->
+      <div class="bg-surface-card rounded-lg border border-outline/30 p-gutter-lg flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">List Loading Skeleton</h2>
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-12 h-12 rounded bg-surface-container"></div>
+          <div class="flex-1 flex flex-col gap-gutter-xs">
+            <div class="h-4 w-2/3 rounded bg-surface-container"></div>
+            <div class="h-3 w-1/3 rounded bg-surface-container-low"></div>
+          </div>
+        </div>
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-12 h-12 rounded bg-surface-container"></div>
+          <div class="flex-1 flex flex-col gap-gutter-xs">
+            <div class="h-4 w-1/2 rounded bg-surface-container"></div>
+            <div class="h-3 w-1/4 rounded bg-surface-container-low"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card Grid Skeleton -->
+      <div class="bg-surface-card rounded-lg border border-outline/30 p-gutter-lg flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Grid Loading Skeleton</h2>
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <div class="rounded-lg border border-outline/20 p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="h-4 w-16 rounded-full bg-surface-container-low"></div>
+            <div class="h-5 w-full rounded bg-surface-container"></div>
+            <div class="h-6 w-20 rounded bg-surface-container-low"></div>
+          </div>
+          <div class="rounded-lg border border-outline/20 p-gutter-md flex flex-col gap-gutter-sm">
+            <div class="h-4 w-16 rounded-full bg-surface-container-low"></div>
+            <div class="h-5 w-full rounded bg-surface-container"></div>
+            <div class="h-6 w-20 rounded bg-surface-container-low"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Empty State Illustrations -->
+    <section class="flex flex-col gap-gutter-md">
+      <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Empty-State Illustrations</h2>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-gutter-md">
+
+        <div class="bg-surface-card rounded-lg border border-outline/30 p-gutter-md flex flex-col items-center text-center gap-gutter-sm">
+          <svg width="96" height="64" viewBox="0 0 96 64" fill="none" aria-hidden="true">
+            <rect x="12" y="18" width="72" height="6" rx="3" fill="#BDCABA"></rect>
+            <rect x="12" y="44" width="72" height="6" rx="3" fill="#BDCABA"></rect>
+            <rect x="24" y="6" width="18" height="12" rx="3" fill="#E5EEFF"></rect>
+            <rect x="54" y="32" width="20" height="12" rx="3" fill="#E9F4E5"></rect>
+          </svg>
+          <span class="font-title text-title-lg text-on-surface">No products</span>
+          <span class="font-body text-body-md text-on-surface-variant">Add your first item</span>
+        </div>
+
+        <div class="bg-surface-card rounded-lg border border-outline/30 p-gutter-md flex flex-col items-center text-center gap-gutter-sm">
+          <svg width="96" height="64" viewBox="0 0 96 64" fill="none" aria-hidden="true">
+            <rect x="28" y="8" width="40" height="48" rx="6" fill="#EFF4FF" stroke="#BDCABA" stroke-width="2"></rect>
+            <line x1="36" y1="22" x2="60" y2="22" stroke="#006B2C" stroke-width="3" stroke-linecap="round"></line>
+            <line x1="36" y1="32" x2="54" y2="32" stroke="#BDCABA" stroke-width="3" stroke-linecap="round"></line>
+            <line x1="36" y1="42" x2="50" y2="42" stroke="#BDCABA" stroke-width="3" stroke-linecap="round"></line>
+          </svg>
+          <span class="font-title text-title-lg text-on-surface">No sales</span>
+          <span class="font-body text-body-md text-on-surface-variant">Complete a sale to see it</span>
+        </div>
+
+        <div class="bg-surface-card rounded-lg border border-outline/30 p-gutter-md flex flex-col items-center text-center gap-gutter-sm">
+          <svg width="96" height="64" viewBox="0 0 96 64" fill="none" aria-hidden="true">
+            <circle cx="48" cy="24" r="12" fill="#E5EEFF"></circle>
+            <path d="M26 54C26 42 36 38 48 38C60 38 70 42 70 54" fill="#E9F4E5"></path>
+          </svg>
+          <span class="font-title text-title-lg text-on-surface">No customers</span>
+          <span class="font-body text-body-md text-on-surface-variant">Add credit customers</span>
+        </div>
+
+        <div class="bg-surface-card rounded-lg border border-outline/30 p-gutter-md flex flex-col items-center text-center gap-gutter-sm">
+          <svg width="96" height="64" viewBox="0 0 96 64" fill="none" aria-hidden="true">
+            <circle cx="44" cy="28" r="14" stroke="#0051D5" stroke-width="4" fill="#EFF4FF"></circle>
+            <line x1="54" y1="38" x2="66" y2="50" stroke="#0051D5" stroke-width="4" stroke-linecap="round"></line>
+          </svg>
+          <span class="font-title text-title-lg text-on-surface">No results</span>
+          <span class="font-body text-body-md text-on-surface-variant">Try another search</span>
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+
+
+
+</body></html>

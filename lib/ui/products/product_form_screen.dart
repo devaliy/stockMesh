@@ -1,17 +1,28 @@
-import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/ids.dart';
+import '../../data/ref/ref_registry.dart';
 import '../../core/money.dart';
 import '../../data/db/database.dart';
 import '../../data/providers.dart';
 import '../../theme/app_theme.dart';
+import '../widgets/common.dart';
+import '../widgets/ref_actions.dart';
 import '../widgets/scanner_page.dart';
+import 'product_widgets.dart';
 
-/// Screen 07 — add/edit product. Hub only (invariant §1.5). Saving bumps
-/// updated_at, which is what REF sync uses to push the row to clients.
+final _categoriesProvider = StreamProvider.autoDispose<List<Category>>(
+  (ref) => ref
+      .watch(databaseProvider)
+      .referenceDao
+      .watchCategories()
+      .map((all) => all.where((c) => c.isActive).toList()),
+);
+
+/// Add / edit product. Saved through the reference-data service, so it syncs
+/// from whichever phone made the change.
 class ProductFormScreen extends ConsumerStatefulWidget {
   const ProductFormScreen({super.key, this.productId});
 
@@ -30,6 +41,8 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   final _sellingPrice = TextEditingController();
   final _threshold = TextEditingController(text: '0');
   String _unit = 'pcs';
+  String? _categoryId;
+  Product? _existing;
   bool _loading = false;
   bool _loaded = false;
 
@@ -60,6 +73,8 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
         : formatKobo(product.sellingPrice, symbol: '');
     _threshold.text = product.lowStockThreshold.toString();
     setState(() {
+      _existing = product;
+      _categoryId = product.categoryId;
       _unit = product.unit;
       _loaded = true;
     });
@@ -78,30 +93,57 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
 
   Future<void> _save() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    setState(() => _loading = true);
     final db = ref.read(databaseProvider);
-    final now = DateTime.now().millisecondsSinceEpoch;
+    final id = widget.productId ?? newId();
+    final name = _name.text.trim();
     final barcode = _barcode.text.trim();
     final sku = _sku.text.trim();
 
-    await db.productsDao.upsertProduct(ProductsCompanion(
-      id: Value(widget.productId ?? newId()),
-      name: Value(_name.text.trim()),
-      sku: Value(sku.isEmpty ? null : sku),
-      barcode: Value(barcode.isEmpty ? null : barcode),
-      unit: Value(_unit),
-      costPrice: Value(parseToKobo(_costPrice.text) ?? 0),
-      sellingPrice: Value(parseToKobo(_sellingPrice.text) ?? 0),
-      lowStockThreshold: Value(int.tryParse(_threshold.text.trim()) ?? 0),
-      isActive: const Value(true),
-      updatedAt: Value(now),
-    ));
+    // Uniqueness among active products (checked locally; the Hub keeps the
+    // last write if two phones race offline).
+    for (final other in await db.productsDao.getActive()) {
+      if (other.id == id) continue;
+      String? clash;
+      if (other.name.toLowerCase() == name.toLowerCase()) {
+        clash = 'A product named "$name" already exists.';
+      } else if (barcode.isNotEmpty && other.barcode == barcode) {
+        clash = 'That barcode belongs to ${other.name}.';
+      } else if (sku.isNotEmpty && other.sku == sku) {
+        clash = 'That SKU belongs to ${other.name}.';
+      }
+      if (clash != null) {
+        if (mounted) showSnack(context, clash, error: true);
+        return;
+      }
+    }
 
+    setState(() => _loading = true);
+    final row = Product(
+      id: id,
+      name: name,
+      sku: sku.isEmpty ? null : sku,
+      barcode: barcode.isEmpty ? null : barcode,
+      unit: _unit,
+      categoryId: _categoryId,
+      costPrice: parseToKobo(_costPrice.text) ?? 0,
+      sellingPrice: parseToKobo(_sellingPrice.text) ?? 0,
+      lowStockThreshold: int.tryParse(_threshold.text.trim()) ?? 0,
+      isActive: true,
+      refVersion: _existing?.refVersion ?? 0,
+      updatedAt: 0,
+    );
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content:
-            Text(_isEdit ? 'Product updated' : '${_name.text.trim()} added')));
-    context.pop();
+    final ok = await saveRef(
+      context,
+      ref,
+      entity: RefEntityName.product,
+      id: id,
+      data: row.toJson(),
+      success: _isEdit ? 'Product updated' : '$name added',
+    );
+    if (!mounted) return;
+    setState(() => _loading = false);
+    if (ok) context.pop();
   }
 
   String? _priceValidator(String? v, {required bool required}) {
@@ -114,112 +156,240 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final currency = ref.watch(currencyProvider);
+    final categories =
+        ref.watch(_categoriesProvider).valueOrNull ?? const <Category>[];
     if (_isEdit && !_loaded) {
       return Scaffold(
         appBar: AppBar(title: const Text('Edit product')),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
+
+    const gap = SizedBox(height: Insets.lg);
+    const hGap = SizedBox(width: Insets.lg);
+
+    final category = DropdownButtonFormField<String?>(
+      initialValue: categories.any((c) => c.id == _categoryId)
+          ? _categoryId
+          : null,
+      isExpanded: true,
+      decoration: const InputDecoration(labelText: 'Category'),
+      items: [
+        const DropdownMenuItem(value: null, child: Text('No category')),
+        for (final c in categories)
+          DropdownMenuItem(
+            value: c.id,
+            child: Text(c.name, overflow: TextOverflow.ellipsis),
+          ),
+      ],
+      onChanged: (v) => setState(() => _categoryId = v),
+    );
+    final unit = DropdownButtonFormField<String>(
+      initialValue: _unit,
+      isExpanded: true,
+      decoration: const InputDecoration(labelText: 'Unit'),
+      items: [
+        for (final u in _units) DropdownMenuItem(value: u, child: Text(u)),
+      ],
+      onChanged: (v) => setState(() => _unit = v ?? 'pcs'),
+    );
+
+    final general = SurfaceCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SectionTitle(
+            'General information',
+            icon: Icons.label_outline_rounded,
+          ),
+          gap,
+          TextFormField(
+            controller: _name,
+            textCapitalization: TextCapitalization.words,
+            decoration: const InputDecoration(
+              labelText: 'Product name',
+              hintText: 'e.g. Peak Milk 400g',
+            ),
+            validator: (v) =>
+                (v == null || v.trim().isEmpty) ? 'Required' : null,
+          ),
+          gap,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: TextFormField(
+                  controller: _barcode,
+                  decoration: const InputDecoration(
+                    labelText: 'Barcode',
+                    hintText: 'Scan or enter code',
+                  ),
+                ),
+              ),
+              const SizedBox(width: Insets.sm),
+              Tooltip(
+                message: 'Scan barcode',
+                child: Material(
+                  color: scheme.secondaryContainer,
+                  borderRadius: BorderRadius.circular(Corners.lg),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(Corners.lg),
+                    onTap: () async {
+                      final code = await ScannerPage.scan(context);
+                      if (code != null) _barcode.text = code;
+                    },
+                    child: SizedBox.square(
+                      dimension: Insets.ctaHeight,
+                      child: Icon(
+                        Icons.barcode_reader,
+                        color: scheme.onSecondaryContainer,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          gap,
+          TextFormField(
+            controller: _sku,
+            decoration: const InputDecoration(labelText: 'SKU (optional)'),
+          ),
+          gap,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: category),
+              hGap,
+              Expanded(child: unit),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    final pricing = SurfaceCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SectionTitle(
+            'Pricing & inventory',
+            icon: Icons.payments_outlined,
+          ),
+          gap,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: TextFormField(
+                  controller: _costPrice,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  style: const TextStyle(fontFeatures: tabularFigures),
+                  decoration: InputDecoration(
+                    labelText: 'Cost price ($currency)',
+                    hintText: '0.00',
+                  ),
+                  validator: (v) => _priceValidator(v, required: false),
+                ),
+              ),
+              hGap,
+              Expanded(
+                child: TextFormField(
+                  controller: _sellingPrice,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  style: const TextStyle(fontFeatures: tabularFigures),
+                  decoration: InputDecoration(
+                    labelText: 'Selling price ($currency)',
+                    hintText: '0.00',
+                  ),
+                  validator: (v) => _priceValidator(v, required: true),
+                ),
+              ),
+            ],
+          ),
+          gap,
+          TextFormField(
+            controller: _threshold,
+            keyboardType: TextInputType.number,
+            style: const TextStyle(fontFeatures: tabularFigures),
+            decoration: InputDecoration(
+              labelText: 'Low stock threshold',
+              helperText: 'Warn when stock falls to this level (0 = off)',
+              suffixIcon: Icon(
+                Icons.warning_amber_rounded,
+                color: StockMeshTokens.of(context).warning,
+              ),
+            ),
+            validator: (v) {
+              final n = int.tryParse(v?.trim() ?? '');
+              if (n == null || n < 0) return 'Enter a whole number';
+              return null;
+            },
+          ),
+        ],
+      ),
+    );
+
     return Scaffold(
       appBar: AppBar(title: Text(_isEdit ? 'Edit product' : 'Add product')),
       body: Form(
         key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(Insets.lg),
-          children: [
-            TextFormField(
-              controller: _name,
-              textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(labelText: 'Product name'),
-              validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Required' : null,
+        child: ContentWidth(
+          maxWidth: 720,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(
+              Insets.lg,
+              Insets.sm,
+              Insets.lg,
+              Insets.xxl,
             ),
-            const SizedBox(height: Insets.lg),
-            DropdownButtonFormField<String>(
-              initialValue: _unit,
-              decoration: const InputDecoration(labelText: 'Unit'),
-              items: [
-                for (final u in _units)
-                  DropdownMenuItem(value: u, child: Text(u)),
-              ],
-              onChanged: (v) => setState(() => _unit = v ?? 'pcs'),
-            ),
-            const SizedBox(height: Insets.lg),
-            Row(
-              children: [
-                Expanded(
-                  child: TextFormField(
-                    controller: _costPrice,
-                    keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true),
-                    decoration:
-                        const InputDecoration(labelText: 'Cost price'),
-                    validator: (v) => _priceValidator(v, required: false),
-                  ),
+            children: [
+              general,
+              gap,
+              pricing,
+              const SizedBox(height: Insets.md),
+              Text(
+                'Product changes sync to every paired phone automatically.',
+                style: theme.textTheme.bodySmall!.copyWith(
+                  color: scheme.onSurfaceVariant,
                 ),
-                const SizedBox(width: Insets.lg),
-                Expanded(
-                  child: TextFormField(
-                    controller: _sellingPrice,
-                    keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true),
-                    decoration:
-                        const InputDecoration(labelText: 'Selling price'),
-                    validator: (v) => _priceValidator(v, required: true),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: Insets.lg),
-            TextFormField(
-              controller: _threshold,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'Low stock threshold',
-                helperText: 'Warn when stock falls to this level (0 = off)',
+                textAlign: TextAlign.center,
               ),
-              validator: (v) {
-                final n = int.tryParse(v?.trim() ?? '');
-                if (n == null || n < 0) return 'Enter a whole number';
-                return null;
-              },
-            ),
-            const SizedBox(height: Insets.lg),
-            TextFormField(
-              controller: _barcode,
-              decoration: InputDecoration(
-                labelText: 'Barcode',
-                suffixIcon: IconButton(
-                  icon: const Icon(Icons.barcode_reader),
-                  onPressed: () async {
-                    final code = await ScannerPage.scan(context);
-                    if (code != null) _barcode.text = code;
-                  },
-                ),
+            ],
+          ),
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Align(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 720),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                Insets.lg,
+                Insets.sm,
+                Insets.lg,
+                Insets.lg,
               ),
-            ),
-            const SizedBox(height: Insets.lg),
-            TextFormField(
-              controller: _sku,
-              decoration: const InputDecoration(labelText: 'SKU (optional)'),
-            ),
-            const SizedBox(height: Insets.xxl),
-            FilledButton(
-              onPressed: _loading ? null : _save,
-              child: Text(_loading
-                  ? 'Saving…'
-                  : _isEdit
+              child: FilledButton.icon(
+                onPressed: _loading ? null : _save,
+                icon: const Icon(Icons.save_outlined),
+                label: Text(
+                  _loading
+                      ? 'Saving…'
+                      : _isEdit
                       ? 'Save changes'
-                      : 'Add product'),
+                      : 'Add product',
+                ),
+              ),
             ),
-            const SizedBox(height: Insets.sm),
-            Text(
-              'Product changes sync to attendant phones automatically.',
-              style: theme.textTheme.bodySmall!
-                  .copyWith(color: theme.colorScheme.onSurfaceVariant),
-              textAlign: TextAlign.center,
-            ),
-          ],
+          ),
         ),
       ),
     );
